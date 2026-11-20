@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/node_modules
+contracts/out
+contracts/cache
+contracts/lib
+research
+.env

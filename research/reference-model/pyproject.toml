@@ -1,0 +1,23 @@
+[project]
+name = "vaultx-reference-model"
+version = "0.1.0"
+description = "Independent integer reference model of VaultX accounting, interest, health and liquidation"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==8.3.4", "hypothesis==6.122.3", "ruff==0.8.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["vaultx_model"]

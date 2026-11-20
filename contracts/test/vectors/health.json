@@ -1,0 +1,1681 @@
+{
+ "seed": 20261210,
+ "cases": [
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "83885705366496389196546",
+     "decimals": "6",
+     "ltvBps": "4891",
+     "ltBps": "5878"
+    },
+    {
+     "collateral": "0",
+     "debt": "91796041330053",
+     "price": "18596140777537070050275",
+     "decimals": "8",
+     "ltvBps": "3519",
+     "ltBps": "4224"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "17070521073942768134033585426",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "14336232449943",
+     "debt": "0",
+     "price": "6981857630226872360617",
+     "decimals": "8",
+     "ltvBps": "6529",
+     "ltBps": "7341"
+    },
+    {
+     "collateral": "12854909090317",
+     "debt": "0",
+     "price": "85329396143243600967956",
+     "decimals": "8",
+     "ltvBps": "6904",
+     "ltBps": "7228"
+    },
+    {
+     "collateral": "973664670667",
+     "debt": "175639989751",
+     "price": "53431852341964165522347",
+     "decimals": "6",
+     "ltvBps": "6257",
+     "ltBps": "6561"
+    }
+   ],
+   "expCollateralValue": "63994658554390143379812279885",
+   "expBorrowLimit": "40778378653416991876876011088",
+   "expLiqAdjusted": "42796601821304538122393986973",
+   "expDebtValue": "9384769997719531379554294642",
+   "expHealthFactor": "4560218506335687856"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "13059049196826",
+     "debt": "16042749974626",
+     "price": "25148924272863985584293",
+     "decimals": "8",
+     "ltvBps": "5386",
+     "ltBps": "6332"
+    }
+   ],
+   "expCollateralValue": "3284210393265823270113027439",
+   "expBorrowLimit": "1768875717812972413282876578",
+   "expLiqAdjusted": "2079562021015919294635568974",
+   "expDebtValue": "4034579042403599002327657556",
+   "expHealthFactor": "515434695704219237"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "76340793850724",
+     "price": "34885748235501260067827",
+     "decimals": "8",
+     "ltvBps": "1638",
+     "ltBps": "2464"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "26632057143746602279757209368",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "93057549123797061957177",
+     "decimals": "6",
+     "ltvBps": "2403",
+     "ltBps": "2482"
+    },
+    {
+     "collateral": "227093094757",
+     "debt": "0",
+     "price": "96861872757325153278300",
+     "decimals": "6",
+     "ltvBps": "6300",
+     "ltBps": "6764"
+    }
+   ],
+   "expCollateralValue": "21996662448419717899288531091",
+   "expBorrowLimit": "13857897342504422276551774587",
+   "expLiqAdjusted": "14878542480111097187078762429",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "654367375081148175324817",
+     "debt": "0",
+     "price": "5486152131960408258186",
+     "decimals": "18",
+     "ltvBps": "5089",
+     "ltBps": "5218"
+    },
+    {
+     "collateral": "991602723725",
+     "debt": "0",
+     "price": "44283513150208137494180",
+     "decimals": "6",
+     "ltvBps": "1852",
+     "ltBps": "2536"
+    },
+    {
+     "collateral": "303265267485",
+     "debt": "0",
+     "price": "38861471602888311403142",
+     "decimals": "6",
+     "ltvBps": "3183",
+     "ltBps": "3355"
+    }
+   ],
+   "expCollateralValue": "59286945806255676837042455495",
+   "expBorrowLimit": "13710640114536869368142119513",
+   "expLiqAdjusted": "16963215354333895970340652908",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "43492124062407538175172",
+     "decimals": "18",
+     "ltvBps": "7104",
+     "ltBps": "7448"
+    },
+    {
+     "collateral": "135508418158447215647284",
+     "debt": "0",
+     "price": "30692593634014053686847",
+     "decimals": "18",
+     "ltvBps": "8223",
+     "ltBps": "8367"
+    }
+   ],
+   "expCollateralValue": "4159104812525271407174785233",
+   "expBorrowLimit": "3420031887339530678119825897",
+   "expLiqAdjusted": "3479922996639894586383142804",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "855088098437464395228773",
+     "debt": "844771798270544774769871",
+     "price": "88967363879017932942763",
+     "decimals": "18",
+     "ltvBps": "8276",
+     "ltBps": "8471"
+    },
+    {
+     "collateral": "0",
+     "debt": "44621953912663",
+     "price": "28522187627958575649549",
+     "decimals": "8",
+     "ltvBps": "7841",
+     "ltBps": "8088"
+    },
+    {
+     "collateral": "17216222541345",
+     "debt": "72596483566298",
+     "price": "58265785798945844269172",
+     "decimals": "8",
+     "ltvBps": "7505",
+     "ltBps": "7995"
+    }
+   ],
+   "expCollateralValue": "86106101350913308764809830240",
+   "expBorrowLimit": "70488006475438030400553079824",
+   "expLiqAdjusted": "72462994888564832217569391652",
+   "expDebtValue": "130183189002004946543376431179",
+   "expHealthFactor": "556623289412958168"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "645660481940974665801143",
+     "debt": "471863119304014405603611",
+     "price": "2719077541841103791749",
+     "decimals": "18",
+     "ltvBps": "3456",
+     "ltBps": "4193"
+    },
+    {
+     "collateral": "875229660501973930046191",
+     "debt": "983403244690467100932262",
+     "price": "96845710595997494825058",
+     "decimals": "18",
+     "ltvBps": "7934",
+     "ltBps": "8773"
+    },
+    {
+     "collateral": "0",
+     "debt": "6130966066",
+     "price": "74171736052335329637130",
+     "decimals": "6",
+     "ltvBps": "5926",
+     "ltBps": "6478"
+    }
+   ],
+   "expCollateralValue": "86517839322107314493549087019",
+   "expBorrowLimit": "67857095627930359834862176885",
+   "expLiqAdjusted": "75098035217710943441505021611",
+   "expDebtValue": "96976162841773698546087016017",
+   "expHealthFactor": "774396851938149926"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "723101942757",
+     "price": "86271549393375057014146",
+     "decimals": "6",
+     "ltvBps": "3518",
+     "ltBps": "3825"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "62383124971005988552074612232",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "576527225358439201537820",
+     "debt": "801413261711123412341284",
+     "price": "6661951019194004092187",
+     "decimals": "18",
+     "ltvBps": "7438",
+     "ltBps": "8071"
+    },
+    {
+     "collateral": "0",
+     "debt": "36539622907500250384680",
+     "price": "30587019180783474551074",
+     "decimals": "18",
+     "ltvBps": "7062",
+     "ltBps": "7950"
+    }
+   ],
+   "expCollateralValue": "3840796136569745319911180279",
+   "expBorrowLimit": "2856784166380576568949935891",
+   "expLiqAdjusted": "3099906561825441447700313603",
+   "expDebtValue": "6456614042382315141811539808",
+   "expHealthFactor": "480113344467723543"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "81104464834051458194961",
+     "decimals": "6",
+     "ltvBps": "4109",
+     "ltBps": "4972"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "1618637413893102201003",
+     "decimals": "18",
+     "ltvBps": "1177",
+     "ltBps": "2136"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "79996810575043280618340",
+     "decimals": "8",
+     "ltvBps": "2229",
+     "ltBps": "2294"
+    },
+    {
+     "collateral": "0",
+     "debt": "972510363516",
+     "price": "56431099848954517041148",
+     "decimals": "8",
+     "ltvBps": "6227",
+     "ltBps": "6456"
+    },
+    {
+     "collateral": "313197941828198060339446",
+     "debt": "0",
+     "price": "99804221076479716237833",
+     "decimals": "18",
+     "ltvBps": "8055",
+     "ltBps": "8286"
+    },
+    {
+     "collateral": "10985285032179",
+     "debt": "0",
+     "price": "65891267174669079349171",
+     "decimals": "8",
+     "ltvBps": "7558",
+     "ltBps": "7604"
+    }
+   ],
+   "expCollateralValue": "38496820137371910000702660677",
+   "expBorrowLimit": "30649442948183609252801281850",
+   "expLiqAdjusted": "31404810138413538428623405475",
+   "expDebtValue": "548798294277144500602370583",
+   "expHealthFactor": "57224686129498120067"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "796779127718966821424954",
+     "price": "52844054516035052447654",
+     "decimals": "18",
+     "ltvBps": "4731",
+     "ltBps": "5572"
+    },
+    {
+     "collateral": "0",
+     "debt": "627268806142",
+     "price": "93327437714510772107663",
+     "decimals": "6",
+     "ltvBps": "8044",
+     "ltBps": "8364"
+    },
+    {
+     "collateral": "0",
+     "debt": "698914774847770321777338",
+     "price": "22560395900165837342483",
+     "decimals": "18",
+     "ltvBps": "6641",
+     "ltBps": "7385"
+    },
+    {
+     "collateral": "0",
+     "debt": "516608915717646006448053",
+     "price": "51639814564224366336218",
+     "decimals": "18",
+     "ltvBps": "5219",
+     "ltBps": "5865"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "143091812728818196812513800402",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "42091534927",
+     "price": "85089742690832683751812",
+     "decimals": "6",
+     "ltvBps": "4298",
+     "ltBps": "4872"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "3581557876400626870852540198",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "20150297063310055010362",
+     "decimals": "8",
+     "ltvBps": "7154",
+     "ltBps": "7873"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "71147055351278845221598",
+     "decimals": "8",
+     "ltvBps": "3109",
+     "ltBps": "3761"
+    },
+    {
+     "collateral": "406015000999",
+     "debt": "864114735644",
+     "price": "77800873457030751420195",
+     "decimals": "6",
+     "ltvBps": "4743",
+     "ltBps": "5476"
+    }
+   ],
+   "expCollateralValue": "31588321714379413121444193593",
+   "expBorrowLimit": "14982340989130155643500981021",
+   "expLiqAdjusted": "17297764970794166625302840411",
+   "expDebtValue": "67228881200194424156640479988",
+   "expHealthFactor": "257296635939616706"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "81442336130780724446778",
+     "debt": "0",
+     "price": "64162457035751312525744",
+     "decimals": "18",
+     "ltvBps": "5877",
+     "ltBps": "6794"
+    },
+    {
+     "collateral": "142292262352884976365907",
+     "debt": "0",
+     "price": "71749886674485396969369",
+     "decimals": "18",
+     "ltvBps": "4064",
+     "ltBps": "4185"
+    },
+    {
+     "collateral": "996868784014482764769472",
+     "debt": "514654034720647816605314",
+     "price": "12539607508968078654044",
+     "decimals": "18",
+     "ltvBps": "2397",
+     "ltBps": "3196"
+    },
+    {
+     "collateral": "453246040012578305808017",
+     "debt": "0",
+     "price": "11455770489933911885343",
+     "decimals": "18",
+     "ltvBps": "2715",
+     "ltBps": "3613"
+    }
+   ],
+   "expCollateralValue": "33127619990697462361461803557",
+   "expBorrowLimit": "11626209087022563504830236798",
+   "expLiqAdjusted": "13693969937996224407131937630",
+   "expDebtValue": "6453559598303753628958481289",
+   "expHealthFactor": "2121925075518870565"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "93211185160701",
+     "debt": "0",
+     "price": "46434333535471772899437",
+     "decimals": "8",
+     "ltvBps": "1773",
+     "ltBps": "2010"
+    },
+    {
+     "collateral": "0",
+     "debt": "261336208551215450893382",
+     "price": "56202702282312798533026",
+     "decimals": "18",
+     "ltvBps": "6103",
+     "ltBps": "6502"
+    },
+    {
+     "collateral": "426100596149",
+     "debt": "0",
+     "price": "56619668802595037308564",
+     "decimals": "6",
+     "ltvBps": "5945",
+     "ltBps": "6286"
+    }
+   ],
+   "expCollateralValue": "67407667240430755590320596658",
+   "expBorrowLimit": "22016610857591614461528066422",
+   "expLiqAdjusted": "23865079587347488065930907938",
+   "expDebtValue": "14687801124792370118460536460",
+   "expHealthFactor": "1624823170233716648"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "266638097744",
+     "price": "84120341597969188327048",
+     "decimals": "6",
+     "ltvBps": "5159",
+     "ltBps": "6132"
+    },
+    {
+     "collateral": "91450405522560",
+     "debt": "27205877336787",
+     "price": "92203194846224368492500",
+     "decimals": "8",
+     "ltvBps": "1909",
+     "ltBps": "2260"
+    }
+   ],
+   "expCollateralValue": "84320195591628327183513704619",
+   "expBorrowLimit": "16096725338441847659332766211",
+   "expLiqAdjusted": "19056364203708001943474097243",
+   "expDebtValue": "47514375955720492251897736603",
+   "expHealthFactor": "401065231740957157"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "36821388560994962832493",
+     "decimals": "6",
+     "ltvBps": "5134",
+     "ltBps": "5206"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "889236262304",
+     "debt": "0",
+     "price": "71515644470100104246002",
+     "decimals": "6",
+     "ltvBps": "2327",
+     "ltBps": "2419"
+    }
+   ],
+   "expCollateralValue": "63594304384853543384435578615",
+   "expBorrowLimit": "14798394630355419545558159143",
+   "expLiqAdjusted": "15383462230696072144694966466",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "28966781253027",
+     "price": "85624339727468182391799",
+     "decimals": "8",
+     "ltvBps": "5940",
+     "ltBps": "6352"
+    },
+    {
+     "collateral": "251096833615336044164234",
+     "debt": "422247762979492132740853",
+     "price": "69661882415011634605598",
+     "decimals": "18",
+     "ltvBps": "2310",
+     "ltBps": "2710"
+    }
+   ],
+   "expCollateralValue": "17491878098093280261906136919",
+   "expBorrowLimit": "4040623840659547740500317628",
+   "expLiqAdjusted": "4740298964583278950976563105",
+   "expDebtValue": "54217189202883487013931673681",
+   "expHealthFactor": "87431662066523560"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "606127260851459165216866",
+     "debt": "924447344924807481401633",
+     "price": "5151061398104009170424",
+     "decimals": "18",
+     "ltvBps": "3762",
+     "ltBps": "3898"
+    },
+    {
+     "collateral": "33911697721952",
+     "debt": "31049128894103",
+     "price": "99080835059071304390773",
+     "decimals": "8",
+     "ltvBps": "4360",
+     "ltBps": "4622"
+    },
+    {
+     "collateral": "0",
+     "debt": "967612900203",
+     "price": "21320387347489663064898",
+     "decimals": "6",
+     "ltvBps": "2482",
+     "ltBps": "2886"
+    }
+   ],
+   "expCollateralValue": "36722192021328572796107533663",
+   "expBorrowLimit": "15824168236903771590555517495",
+   "expLiqAdjusted": "16746949963792628266848705003",
+   "expDebtValue": "56155503054622380861034130538",
+   "expHealthFactor": "298224555970995273"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "12668171527169874006876",
+     "decimals": "18",
+     "ltvBps": "6476",
+     "ltBps": "6567"
+    },
+    {
+     "collateral": "16704743604203",
+     "debt": "0",
+     "price": "5241143339647689317478",
+     "decimals": "8",
+     "ltvBps": "8801",
+     "ltBps": "8940"
+    },
+    {
+     "collateral": "575092170563",
+     "debt": "856955658895",
+     "price": "52793911688376129613430",
+     "decimals": "6",
+     "ltvBps": "3374",
+     "ltBps": "4231"
+    },
+    {
+     "collateral": "49601818704037",
+     "debt": "42608474501959",
+     "price": "88604284429616021912961",
+     "decimals": "8",
+     "ltvBps": "5287",
+     "ltBps": "5728"
+    }
+   ],
+   "expCollateralValue": "75186221348983896592361948909",
+   "expBorrowLimit": "34250483624206137238636186556",
+   "expLiqAdjusted": "38802788090120246310172043500",
+   "expDebtValue": "82994975315392979142141405041",
+   "expHealthFactor": "467531774576280155"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "92624163625906866124914",
+     "decimals": "8",
+     "ltvBps": "4493",
+     "ltBps": "5157"
+    },
+    {
+     "collateral": "83515589341018",
+     "debt": "7922834019522",
+     "price": "90141468404287713414374",
+     "decimals": "8",
+     "ltvBps": "2950",
+     "ltBps": "3779"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "37943709159855357500163",
+     "decimals": "8",
+     "ltvBps": "2819",
+     "ltBps": "3256"
+    }
+   ],
+   "expCollateralValue": "75282178578488417835580331294",
+   "expBorrowLimit": "22208242680654083261496197731",
+   "expLiqAdjusted": "28449135284810773100065807196",
+   "expDebtValue": "7141758924431581878101631572",
+   "expHealthFactor": "3983491403985617142"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "583811231641",
+     "debt": "165608370508",
+     "price": "65022889835780422210940",
+     "decimals": "6",
+     "ltvBps": "6226",
+     "ltBps": "6348"
+    },
+    {
+     "collateral": "0",
+     "debt": "56285178230369",
+     "price": "66668734254568319166048",
+     "decimals": "8",
+     "ltvBps": "7605",
+     "ltBps": "7905"
+    }
+   ],
+   "expCollateralValue": "37961093399884028521403873704",
+   "expBorrowLimit": "23634576750767796157426051768",
+   "expLiqAdjusted": "24097702090246381305387179027",
+   "expDebtValue": "48292950730539639425966747597",
+   "expHealthFactor": "498990053946059771"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "380898113824238620917900",
+     "debt": "674155530320034594549690",
+     "price": "51591867236570833137733",
+     "decimals": "18",
+     "ltvBps": "5438",
+     "ltBps": "6230"
+    },
+    {
+     "collateral": "0",
+     "debt": "14090632440707",
+     "price": "37699802225411874537251",
+     "decimals": "8",
+     "ltvBps": "2327",
+     "ltBps": "2606"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "92211959070375793731508",
+     "decimals": "6",
+     "ltvBps": "4838",
+     "ltBps": "5094"
+    },
+    {
+     "collateral": "313219020480",
+     "debt": "789641004226",
+     "price": "23091301681204194563895",
+     "decimals": "6",
+     "ltvBps": "3684",
+     "ltBps": "4139"
+    }
+   ],
+   "expCollateralValue": "26883879813275319482821433444",
+   "expBorrowLimit": "13350849682017323619309184075",
+   "expLiqAdjusted": "15236313167294358937225294653",
+   "expDebtValue": "58326921827959095132916524818",
+   "expHealthFactor": "261222651389616277"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "138640624482159829540174",
+     "debt": "396070416735409173203889",
+     "price": "89734757979921072145269",
+     "decimals": "18",
+     "ltvBps": "4192",
+     "ltBps": "4210"
+    }
+   ],
+   "expCollateralValue": "12440882884091732524396625543",
+   "expBorrowLimit": "5215218105011254274227065427",
+   "expLiqAdjusted": "5237611694202619392770979353",
+   "expDebtValue": "35541282988758422865407541604",
+   "expHealthFactor": "147366984356171292"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "50198963033161358993630",
+     "decimals": "6",
+     "ltvBps": "8596",
+     "ltBps": "8874"
+    },
+    {
+     "collateral": "473688165282201900096203",
+     "debt": "0",
+     "price": "78780120706048585961609",
+     "decimals": "18",
+     "ltvBps": "2075",
+     "ltBps": "2309"
+    },
+    {
+     "collateral": "485379854553",
+     "debt": "991948813405",
+     "price": "75035912388212767322391",
+     "decimals": "6",
+     "ltvBps": "6775",
+     "ltBps": "7464"
+    }
+   ],
+   "expCollateralValue": "73738131079200922712614238900",
+   "expBorrowLimit": "32418494712318102483910548746",
+   "expLiqAdjusted": "35801118850547931631678191691",
+   "expDebtValue": "74431784256249194254117111538",
+   "expHealthFactor": "480992350355246481"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "46206016202515",
+     "debt": "71838582113069",
+     "price": "81896188124819507087222",
+     "decimals": "8",
+     "ltvBps": "4432",
+     "ltBps": "5015"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "13246327036421570893780",
+     "decimals": "8",
+     "ltvBps": "7059",
+     "ltBps": "7465"
+    },
+    {
+     "collateral": "94634705703096",
+     "debt": "0",
+     "price": "45989805911787652194338",
+     "decimals": "8",
+     "ltvBps": "4222",
+     "ltBps": "4966"
+    },
+    {
+     "collateral": "921855958998",
+     "debt": "833797342183",
+     "price": "38693754996381697561562",
+     "decimals": "6",
+     "ltvBps": "6678",
+     "ltBps": "7030"
+    }
+   ],
+   "expCollateralValue": "117033352051664661276570395780",
+   "expBorrowLimit": "58966710374181255893285555970",
+   "expLiqAdjusted": "65666485525081161126867350526",
+   "expDebtValue": "91095810428585161110318084083",
+   "expHealthFactor": "720850774762694526"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "471692511745420677624692",
+     "price": "34031159095960912298220",
+     "decimals": "18",
+     "ltvBps": "4939",
+     "ltBps": "4969"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "16052242911581822353463056680",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "26521426475496",
+     "price": "51763710356518235043695",
+     "decimals": "8",
+     "ltvBps": "3485",
+     "ltBps": "3982"
+    },
+    {
+     "collateral": "695338950147",
+     "debt": "0",
+     "price": "44996538180173050969812",
+     "decimals": "6",
+     "ltvBps": "2595",
+     "ltBps": "3297"
+    }
+   ],
+   "expCollateralValue": "31287845618450931192130996269",
+   "expBorrowLimit": "8119195937988016644357993531",
+   "expLiqAdjusted": "10315602700403272014045589469",
+   "expDebtValue": "13728474383192692080449583995",
+   "expHealthFactor": "751401970275176118"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "719596933128",
+     "debt": "0",
+     "price": "41666433171676413573131",
+     "decimals": "6",
+     "ltvBps": "2776",
+     "ltBps": "2851"
+    },
+    {
+     "collateral": "0",
+     "debt": "51123938405579",
+     "price": "88002007681431937854371",
+     "decimals": "8",
+     "ltvBps": "5101",
+     "ltBps": "5259"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "96128729455034097573514",
+     "decimals": "18",
+     "ltvBps": "8002",
+     "ltBps": "8861"
+    },
+    {
+     "collateral": "0",
+     "debt": "14500767138722",
+     "price": "34130414224424202709987",
+     "decimals": "8",
+     "ltvBps": "5668",
+     "ltBps": "5753"
+    }
+   ],
+   "expCollateralValue": "29983037524721113121639219744",
+   "expBorrowLimit": "8323291216862581002567047400",
+   "expLiqAdjusted": "8548163998297989350979341549",
+   "expDebtValue": "49939264092893168102130642645",
+   "expHealthFactor": "171171204733761271"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "124496123389",
+     "debt": "0",
+     "price": "48419891123386225703908",
+     "decimals": "6",
+     "ltvBps": "8498",
+     "ltBps": "8785"
+    }
+   ],
+   "expCollateralValue": "6028088739779037378736733747",
+   "expBorrowLimit": "5122669811064225964450476338",
+   "expLiqAdjusted": "5295675957895884337220220596",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "21676830667025819205542",
+     "decimals": "6",
+     "ltvBps": "6986",
+     "ltBps": "7826"
+    },
+    {
+     "collateral": "445382957479989252642067",
+     "debt": "0",
+     "price": "62226359043688821503403",
+     "decimals": "18",
+     "ltvBps": "1650",
+     "ltBps": "2147"
+    }
+   ],
+   "expCollateralValue": "27714559824089803081047938128",
+   "expBorrowLimit": "4572902370974817508372909791",
+   "expLiqAdjusted": "5950315994232080721500992316",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "18530015139597843789286",
+     "decimals": "8",
+     "ltvBps": "2358",
+     "ltBps": "2467"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "87434631213666",
+     "debt": "0",
+     "price": "20016650303417233740438",
+     "decimals": "8",
+     "ltvBps": "6129",
+     "ltBps": "6662"
+    },
+    {
+     "collateral": "0",
+     "debt": "940750499549",
+     "price": "64019822158311811942489",
+     "decimals": "6",
+     "ltvBps": "6728",
+     "ltBps": "7405"
+    },
+    {
+     "collateral": "93013445996560",
+     "debt": "0",
+     "price": "14205048802802104426545",
+     "decimals": "8",
+     "ltvBps": "7906",
+     "ltBps": "8698"
+    }
+   ],
+   "expCollateralValue": "30714089771101342957490580575",
+   "expBorrowLimit": "21172545599751239721355361189",
+   "expLiqAdjusted": "23151813064332705901598348891",
+   "expDebtValue": "60226679676469976447403870809",
+   "expHealthFactor": "384411247452147218"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "868893668492",
+     "debt": "0",
+     "price": "25482798558960733080362",
+     "decimals": "6",
+     "ltvBps": "2125",
+     "ltBps": "2126"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "80328520874798248959628",
+     "decimals": "18",
+     "ltvBps": "2559",
+     "ltBps": "3304"
+    }
+   ],
+   "expCollateralValue": "22141842323338042525173357623",
+   "expBorrowLimit": "4705141493709334036599338494",
+   "expLiqAdjusted": "4707355677941667840851855830",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "87173956127440511388757",
+     "decimals": "18",
+     "ltvBps": "5071",
+     "ltBps": "5789"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "767144027024",
+     "debt": "194888175329",
+     "price": "38412297411980975095423",
+     "decimals": "6",
+     "ltvBps": "7235",
+     "ltBps": "7650"
+    },
+    {
+     "collateral": "506128626669956310212480",
+     "debt": "446448757395396545590236",
+     "price": "26312830488120132818904",
+     "decimals": "18",
+     "ltvBps": "7133",
+     "ltBps": "7300"
+    }
+   ],
+   "expCollateralValue": "42785441282622257391613854478",
+   "expBorrowLimit": "30819426465037936913321928337",
+   "expLiqAdjusted": "32264743894649720940577310619",
+   "expDebtValue": "19233433027792780062987920910",
+   "expHealthFactor": "1677534314754229194"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "475295758765",
+     "debt": "0",
+     "price": "38960240176536310102103",
+     "decimals": "6",
+     "ltvBps": "5327",
+     "ltBps": "5548"
+    },
+    {
+     "collateral": "92684522075394",
+     "debt": "0",
+     "price": "72837930474150016954538",
+     "decimals": "8",
+     "ltvBps": "3645",
+     "ltBps": "3898"
+    },
+    {
+     "collateral": "167528265997",
+     "debt": "0",
+     "price": "14814389732511975068017",
+     "decimals": "6",
+     "ltvBps": "8516",
+     "ltBps": "8527"
+    },
+    {
+     "collateral": "300638266224",
+     "debt": "518015415137",
+     "price": "19806435708383108641675",
+     "decimals": "6",
+     "ltvBps": "1651",
+     "ltBps": "2106"
+    }
+   ],
+   "expCollateralValue": "94463526181084082021048734212",
+   "expBorrowLimit": "37568178984985073101414230300",
+   "expLiqAdjusted": "39959071861187968697369069317",
+   "expDebtValue": "10260039015862376694055847305",
+   "expHealthFactor": "3894631570056396047"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "529144852846",
+     "price": "19760440717007094776845",
+     "decimals": "6",
+     "ltvBps": "2712",
+     "ltBps": "3575"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "10456135495372825895231622734",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "316304610335293279333018",
+     "debt": "0",
+     "price": "72720681575591966515808",
+     "decimals": "18",
+     "ltvBps": "7197",
+     "ltBps": "7512"
+    },
+    {
+     "collateral": "201174847189956633059060",
+     "debt": "0",
+     "price": "4179049555696538291542",
+     "decimals": "18",
+     "ltvBps": "2976",
+     "ltBps": "3314"
+    }
+   ],
+   "expCollateralValue": "23842606504851065540945799324",
+   "expBorrowLimit": "16804656134842269158657609765",
+   "expLiqAdjusted": "17557631894953340689877503103",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "52099643056115387383864",
+     "decimals": "8",
+     "ltvBps": "5490",
+     "ltBps": "6290"
+    },
+    {
+     "collateral": "0",
+     "debt": "773689506912",
+     "price": "24640672856972386839764",
+     "decimals": "6",
+     "ltvBps": "8841",
+     "ltBps": "8989"
+    },
+    {
+     "collateral": "0",
+     "debt": "393498534548677612942401",
+     "price": "75908440740884065319465",
+     "decimals": "18",
+     "ltvBps": "7503",
+     "ltBps": "7866"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "48934090224103883910314416471",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "18790862475714239374595",
+     "decimals": "18",
+     "ltvBps": "4888",
+     "ltBps": "5600"
+    },
+    {
+     "collateral": "788573940193",
+     "debt": "0",
+     "price": "48495793630999463779865",
+     "decimals": "6",
+     "ltvBps": "6389",
+     "ltBps": "6516"
+    }
+   ],
+   "expCollateralValue": "38242519066383841461558332227",
+   "expBorrowLimit": "24433145431512636309789618459",
+   "expLiqAdjusted": "24918825423655711096351409279",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "887134579410",
+     "price": "10354859444752119817020",
+     "decimals": "6",
+     "ltvBps": "6635",
+     "ltBps": "6892"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "9186153878369837945577963860",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "683694605391658060892823",
+     "debt": "0",
+     "price": "98287531933261128209790",
+     "decimals": "18",
+     "ltvBps": "5010",
+     "ltBps": "5167"
+    },
+    {
+     "collateral": "53604113551045",
+     "debt": "0",
+     "price": "95853363296528520381289",
+     "decimals": "8",
+     "ltvBps": "2484",
+     "ltBps": "3435"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "47320684284331216627828",
+     "decimals": "8",
+     "ltvBps": "8388",
+     "ltBps": "8793"
+    },
+    {
+     "collateral": "0",
+     "debt": "275166784301174749256439",
+     "price": "42585689268511429491579",
+     "decimals": "18",
+     "ltvBps": "2755",
+     "ltBps": "2857"
+    }
+   ],
+   "expCollateralValue": "118580001063997796499938974805",
+   "expBorrowLimit": "46429652608240872535335582083",
+   "expLiqAdjusted": "52371037473840604950614343848",
+   "expDebtValue": "11718167173265336807797103464",
+   "expHealthFactor": "4469217472278739016"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "61006222156573737402492",
+     "decimals": "6",
+     "ltvBps": "4312",
+     "ltBps": "5193"
+    },
+    {
+     "collateral": "0",
+     "debt": "303607528197",
+     "price": "99934610887186936905136",
+     "decimals": "6",
+     "ltvBps": "6482",
+     "ltBps": "7197"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "57573230490557031241416",
+     "decimals": "8",
+     "ltvBps": "3136",
+     "ltBps": "3883"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "30340900192787831132436138035",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "13194505252295651174444",
+     "decimals": "6",
+     "ltvBps": "5057",
+     "ltBps": "5495"
+    },
+    {
+     "collateral": "30179960044",
+     "debt": "28570187664",
+     "price": "55581880219026606362793",
+     "decimals": "6",
+     "ltvBps": "3372",
+     "ltBps": "3696"
+    },
+    {
+     "collateral": "0",
+     "debt": "194149218066",
+     "price": "80246153304214640588948",
+     "decimals": "6",
+     "ltvBps": "7200",
+     "ltBps": "7833"
+    },
+    {
+     "collateral": "0",
+     "debt": "53091371751515",
+     "price": "83392904109477315467606",
+     "decimals": "8",
+     "ltvBps": "4423",
+     "ltBps": "4932"
+    }
+   ],
+   "expCollateralValue": "1677458924180616948602008908",
+   "expBorrowLimit": "565639149233704035068597403",
+   "expLiqAdjusted": "619988818377156024203302492",
+   "expDebtValue": "61442149400540225293853066015",
+   "expHealthFactor": "10090610833541328"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "97992629174207816512767",
+     "decimals": "18",
+     "ltvBps": "2843",
+     "ltBps": "2909"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "68046898802957432694750",
+     "decimals": "8",
+     "ltvBps": "7331",
+     "ltBps": "7510"
+    },
+    {
+     "collateral": "0",
+     "debt": "506470369068",
+     "price": "91183734550936686358776",
+     "decimals": "6",
+     "ltvBps": "8317",
+     "ltBps": "8694"
+    },
+    {
+     "collateral": "986006525845",
+     "debt": "887637973242",
+     "price": "19928402995077777177779",
+     "decimals": "6",
+     "ltvBps": "6508",
+     "ltBps": "6556"
+    }
+   ],
+   "expCollateralValue": "19649535402815731710626900723",
+   "expBorrowLimit": "12787917640152478197275986990",
+   "expLiqAdjusted": "12882235410085993709486996113",
+   "expDebtValue": "63871066935512087421468476060",
+   "expHealthFactor": "201691251268632188"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "476695175259799356481800",
+     "debt": "0",
+     "price": "35721366926056101033298",
+     "decimals": "18",
+     "ltvBps": "7235",
+     "ltBps": "7585"
+    },
+    {
+     "collateral": "0",
+     "debt": "90855983270",
+     "price": "95589472127582370932084",
+     "decimals": "6",
+     "ltvBps": "4102",
+     "ltBps": "4988"
+    },
+    {
+     "collateral": "0",
+     "debt": "586235030154263808632591",
+     "price": "98593783176227589393416",
+     "decimals": "18",
+     "ltvBps": "6353",
+     "ltBps": "6528"
+    },
+    {
+     "collateral": "920097346600",
+     "debt": "0",
+     "price": "67616430301162393966709",
+     "decimals": "6",
+     "ltvBps": "4899",
+     "ltBps": "5375"
+    }
+   ],
+   "expCollateralValue": "79241901373999270866398099824",
+   "expBorrowLimit": "42798395766371912140106179227",
+   "expLiqAdjusted": "46355754910605844925994469997",
+   "expDebtValue": "66484004933750483854090011682",
+   "expHealthFactor": "697246728093442976"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "807727282110222473107464",
+     "debt": "582692060716346017628089",
+     "price": "45337956501552724774734",
+     "decimals": "18",
+     "ltvBps": "3899",
+     "ltBps": "4793"
+    },
+    {
+     "collateral": "503284480706514876744532",
+     "debt": "0",
+     "price": "50136171588581166113142",
+     "decimals": "18",
+     "ltvBps": "7233",
+     "ltBps": "7742"
+    }
+   ],
+   "expCollateralValue": "61853461464002470068625146248",
+   "expBorrowLimit": "32529265836144000271369778327",
+   "expLiqAdjusted": "37087504143346806902712142642",
+   "expDebtValue": "26418067302557814984885610882",
+   "expHealthFactor": "1403868940092978334"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "49651279370658254755997",
+     "decimals": "8",
+     "ltvBps": "7883",
+     "ltBps": "8229"
+    },
+    {
+     "collateral": "0",
+     "debt": "655398929764656165607187",
+     "price": "66442802698665055986275",
+     "decimals": "18",
+     "ltvBps": "5109",
+     "ltBps": "5495"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "43546541779269286166885752072",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "98163528400926",
+     "debt": "27835130019057",
+     "price": "58402187271893644687504",
+     "decimals": "8",
+     "ltvBps": "7700",
+     "ltBps": "7943"
+    }
+   ],
+   "expCollateralValue": "57329647689407307374750815440",
+   "expBorrowLimit": "44143828720843626678558127888",
+   "expLiqAdjusted": "45536939159696224247764572703",
+   "expDebtValue": "16256324761104754288909604024",
+   "expHealthFactor": "2801182913658868452"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "191177568044397223277798",
+     "debt": "0",
+     "price": "86912057562249675299657",
+     "decimals": "18",
+     "ltvBps": "1263",
+     "ltBps": "2065"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "48912219516234036784051",
+     "decimals": "18",
+     "ltvBps": "6821",
+     "ltBps": "7263"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "22925824437525168059557",
+     "decimals": "6",
+     "ltvBps": "3831",
+     "ltBps": "4044"
+    }
+   ],
+   "expCollateralValue": "16615635798485555557702127476",
+   "expBorrowLimit": "2098554801348725666937778700",
+   "expLiqAdjusted": "3431128792387267222665489323",
+   "expDebtValue": "0",
+   "expHealthFactor": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "30159197817725",
+     "price": "64750243479459117528888",
+     "decimals": "8",
+     "ltvBps": "1529",
+     "ltBps": "2385"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "19528154018428658282405932643",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "54495168847327240890554",
+     "decimals": "8",
+     "ltvBps": "6760",
+     "ltBps": "7217"
+    },
+    {
+     "collateral": "0",
+     "debt": "792211009601700966810303",
+     "price": "42359608221905986249911",
+     "decimals": "18",
+     "ltvBps": "5563",
+     "ltBps": "5771"
+    }
+   ],
+   "expCollateralValue": "0",
+   "expBorrowLimit": "0",
+   "expLiqAdjusted": "0",
+   "expDebtValue": "33557747995808654491008611379",
+   "expHealthFactor": "0"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "0",
+     "debt": "962909598641916097811767",
+     "price": "15842911338949831656992",
+     "decimals": "18",
+     "ltvBps": "7425",
+     "ltBps": "8419"
+    },
+    {
+     "collateral": "174982655473344026814682",
+     "debt": "325999197092473615145020",
+     "price": "65325063812432498171861",
+     "decimals": "18",
+     "ltvBps": "6099",
+     "ltBps": "6432"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "21273049642998463490179",
+     "decimals": "6",
+     "ltvBps": "3585",
+     "ltBps": "3752"
+    }
+   ],
+   "expCollateralValue": "11430753134865089295297745245",
+   "expBorrowLimit": "6971616336954217961202094824",
+   "expLiqAdjusted": "7352260416345225434735509741",
+   "expDebtValue": "36551209751575241798723723035",
+   "expHealthFactor": "201149577984306421"
+  },
+  {
+   "positions": [
+    {
+     "collateral": "97630202677340",
+     "debt": "0",
+     "price": "44640362934856729534629",
+     "decimals": "8",
+     "ltvBps": "4227",
+     "ltBps": "4923"
+    },
+    {
+     "collateral": "0",
+     "debt": "33006575362472",
+     "price": "2827475314165003592716",
+     "decimals": "8",
+     "ltvBps": "8456",
+     "ltBps": "8773"
+    },
+    {
+     "collateral": "0",
+     "debt": "0",
+     "price": "43683935138505817109992",
+     "decimals": "18",
+     "ltvBps": "6089",
+     "ltBps": "6820"
+    }
+   ],
+   "expCollateralValue": "43582476809200787758210524480",
+   "expBorrowLimit": "18422312947249172985395588697",
+   "expLiqAdjusted": "21455653333169547813367041201",
+   "expDebtValue": "933252770425163855342672900",
+   "expHealthFactor": "22990184452809020171"
+  }
+ ]
+}

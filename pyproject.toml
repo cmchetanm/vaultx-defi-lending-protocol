@@ -1,0 +1,23 @@
+# uv workspace for the off-chain Python services (API, indexer, workers, shared DB layer).
+# The research reference model is a separate, independent project on purpose.
+[tool.uv.workspace]
+members = ["apps/api", "packages/vaultx-db"]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "ruff==0.14.0", "mypy==1.18.2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true

@@ -1,0 +1,57 @@
+# Pinned toolchain: Foundry v1.10.1, solc 0.8.28, OpenZeppelin v5.7.0, forge-std v1.17.0
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+via_ir = false
+auto_detect_solc = false
+ffi = false
+fs_permissions = [
+  { access = "read", path = "./test/vectors" },
+  { access = "read-write", path = "./deployments" },
+]
+gas_reports = ["LendingPool", "RiskManager", "OracleAdapter", "InterestRateModel"]
+
+[profile.default.fuzz]
+runs = 1000
+seed = "0x5641554c5458"   # fixed seed: reproducible local runs
+
+[profile.default.invariant]
+runs = 128
+depth = 64
+fail_on_revert = false
+
+# CI: deeper fuzzing, still deterministic
+[profile.ci.fuzz]
+runs = 10000
+[profile.ci.invariant]
+runs = 256
+depth = 128
+
+# Long local campaigns, random seed
+[profile.intense.fuzz]
+runs = 100000
+seed = ""
+[profile.intense.invariant]
+runs = 1024
+depth = 256
+
+# Differential fuzzing against the Python reference model (spawns processes; opt-in)
+[profile.diff]
+ffi = true
+match_path = "test/differential/*"
+
+[fmt]
+line_length = 110
+tab_width = 4
+bracket_spacing = false
+int_types = "long"
+quote_style = "double"
+number_underscore = "thousands"
+sort_imports = true

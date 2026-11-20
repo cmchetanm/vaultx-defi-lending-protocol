@@ -1,0 +1,51 @@
+# VaultX: DeFi lending protocol (testnet portfolio project)
+
+> **Not for real funds. Not audited.** VaultX is a learning and portfolio project that targets Ethereum Sepolia.
+
+VaultX is an overcollateralized lending protocol. It supports supply, withdrawal, collateral, borrowing,
+repayment, utilization-based interest, oracle-validated health checks and permissionless liquidation.
+
+## Status
+
+| Milestone | State |
+|---|---|
+| M0 Specification and reference model | implemented and tested (Python model, 34 tests) |
+| M1 Toolchain and mocks | implemented and tested locally (`make ci` passes); GitHub CI not yet run (no remote) |
+| M2–M10 | not started |
+
+Implemented, tested, deployed, verified and audited are tracked separately. Nothing has been deployed,
+verified or audited yet.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `docs/requirements.md` | functional requirements, roles, supported tokens |
+| `docs/financial-model.md` | normative math, rounding and invariants |
+| `docs/financial-model-examples.md` | worked examples (generated) |
+| `docs/threat-model.md` | threats, mitigations, residual risks |
+| `docs/architecture/system-overview.md` | component and sequence diagrams |
+| `docs/adr/` | architecture decision records |
+| `docs/testing/invariants.md` | invariant catalogue |
+| `docs/setup.md` | setup, local reset, deployment commands |
+| `docs/security/findings.md` | security findings register |
+| `contracts/` | Foundry project: mocks, tests, scripts |
+| `apps/api/`, `packages/vaultx-db/` | FastAPI service and shared DB layer (Alembic) |
+| `apps/web/` | React + TypeScript (Vite) app |
+| `infra/` | Docker Compose |
+| `research/reference-model/` | independent Python reference model, tests and vector generators |
+| `contracts/test/vectors/` | JSON vectors generated from the model for Solidity differential tests |
+
+## Quick start
+
+See [docs/setup.md](docs/setup.md): `make bootstrap && make up && make test`.
+
+## Reference model
+
+```bash
+cd research/reference-model
+uv sync
+uv run pytest -q                                              # unit, property, scenario and stateful tests
+uv run python scripts/gen_vectors.py ../../contracts/test/vectors
+uv run python scripts/gen_examples.py ../../docs/financial-model-examples.md
+```

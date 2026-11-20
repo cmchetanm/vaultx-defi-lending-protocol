@@ -1,0 +1,25 @@
+[project]
+name = "vaultx-api"
+version = "0.1.0"
+description = "VaultX read API (FastAPI)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "vaultx-db",
+  "fastapi==0.166.0",
+  "uvicorn[standard]==0.56.0",
+  "structlog==26.1.0",
+  "prometheus-client==0.26.0",
+]
+
+[dependency-groups]
+dev = ["httpx2==2.18.1"]
+
+[tool.uv.sources]
+vaultx-db = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vaultx_api"]

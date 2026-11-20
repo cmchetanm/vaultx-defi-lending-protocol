@@ -1,0 +1,113 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: read-only token for every job.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+  UV_VERSION: "0.13.7"
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: contracts}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {submodules: recursive, persist-credentials: false}
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: {version: "${{ env.FOUNDRY_VERSION }}"}
+      - run: forge fmt --check
+      - run: forge lint --deny warnings
+      - run: forge build --sizes
+      - run: forge test -vv
+        env: {FOUNDRY_PROFILE: ci}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "${{ env.UV_VERSION }}"}
+      - name: slither
+        run: uv tool run --from slither-analyzer==0.11.6 slither .
+
+  reference-model:
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: research/reference-model}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+      - name: vectors and worked examples are up to date
+        run: |
+          uv run python scripts/gen_vectors.py ../../contracts/test/vectors
+          uv run python scripts/gen_examples.py ../../docs/financial-model-examples.md
+          git diff --exit-code -- ../../contracts/test/vectors ../../docs/financial-model-examples.md
+
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.16-alpine
+        env: {POSTGRES_USER: vaultx, POSTGRES_PASSWORD: vaultx, POSTGRES_DB: vaultx}
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vaultx" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx
+      VAULTX_TEST_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: uv sync --frozen --all-packages
+      - run: uv run ruff check apps packages
+      - run: uv run ruff format --check apps packages
+      - run: uv run mypy apps/api/src packages/vaultx-db/src
+      - run: uv run alembic -c packages/vaultx-db/alembic.ini upgrade head
+      - run: uv run pytest apps/api -q
+      - name: dependency audit (python)
+        run: uv export --frozen --all-packages --no-dev --no-hashes --no-emit-workspace -o /tmp/req.txt && uv tool run pip-audit==2.10.1 -r /tmp/req.txt
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: apps/web}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24", cache: npm, cache-dependency-path: apps/web/package-lock.json}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: dependency audit (npm)
+        run: npm audit --omit=dev --audit-level=high
+
+  container-scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker build -f apps/api/Dockerfile -t vaultx-api:ci .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "vaultx-api:ci", severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true}
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}

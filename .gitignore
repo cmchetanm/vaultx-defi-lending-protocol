@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+# foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+# node
+node_modules/
+dist/
+# misc
+.DS_Store
+contracts/deployments/31337-*.json
+*.tsbuildinfo
