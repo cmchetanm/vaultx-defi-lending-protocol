@@ -19,6 +19,7 @@ flowchart LR
   POOL -- view --> IRM
   POOL -- view --> OA --> FEEDS
   POOL -- reserves / liq fee --> TR
+  RM -. accrue hook before IRM/RF change .-> POOL
   subgraph OffChain
     IDX[Indexer + reconciler] --> DB[(PostgreSQL)]
     API[FastAPI] --> DB
@@ -29,7 +30,7 @@ flowchart LR
   WEB -- history --> API
 ```
 
-The dependency graph is acyclic. `LendingPool` is the only contract that holds user funds.
+The dependency graph is acyclic except for one edge: RiskManager calls the pool's permissionless `accrue` before an IRM or reserve-factor change (ADR-0010). `LendingPool` is the only contract that holds user funds.
 
 | Contract | Responsibility | Absorbs from the proposal |
 |---|---|---|

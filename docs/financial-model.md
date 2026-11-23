@@ -71,7 +71,7 @@ U > Uopt : r = base + slope1 + slope2 × (U − Uopt) / (1 − Uopt)
 r = min(r, maxRate)
 supplyRate = r × U × (1 − reserveFactor)       (informational view)
 ```
-Constraints: `0 < Uopt < 1`, `maxRate ≥ base`. The rate is monotonic non-decreasing in U.
+Constraints: `0 < Uopt < 1`, `base ≤ maxRate ≤ 1000% APR` (`MAX_BORROW_RATE`). The rate is monotonic non-decreasing in U.
 
 **Relationship between the rates.** Borrowers pay `r` on debt. That interest is split: `reserveFactor` goes to
 reserves (protocol revenue) and the rest goes to suppliers pro rata. Suppliers therefore earn

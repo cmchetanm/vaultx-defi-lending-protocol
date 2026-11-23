@@ -16,7 +16,7 @@ Each invariant names where it is enforced. Status values: **model** = checked in
 | INV-9 | `seize ≤ borrower collateral` | ✅ property and stateful | M6 |
 | INV-10 | `repay ≤ closeFactor × debt` unless the debt value ≤ dust | ✅ property | M6 |
 | INV-11 | Seized value ≤ repaid value × (1 + bonus) (exact rational bound) | ✅ property | M6 |
-| INV-12 | Risk configuration only changes through authorized roles | n/a | M6 (handler calls setters as random actors) |
+| INV-12 | Risk configuration only changes through authorized roles | n/a | unit ✅ (`RiskManager.t.sol`, `OracleAdapter.t.sol`); M6 handler |
 | INV-13 | A second liquidation immediately after restoring HF ≥ 1 reverts | ✅ scenario S5 | M5 unit |
 
 The model and the contracts are developed separately: the Foundry handler keeps its own ghost accounting

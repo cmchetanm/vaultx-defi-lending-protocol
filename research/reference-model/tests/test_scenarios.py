@@ -178,3 +178,24 @@ def test_supply_and_borrow_caps(p):
     p.deposit_collateral("alice", "alice", "WETH", weth(1))
     with pytest.raises(Revert, match="BorrowCapExceeded"):
         p.borrow("alice", "USDC", usdc(101))
+
+
+def test_config_validation_matches_risk_manager():
+    from dataclasses import replace as dc_replace
+
+    from vaultx_model.presets import WETH
+    from vaultx_model.protocol import validate_config
+
+    validate_config(WETH)
+    for bad in (dict(ltv_bps=8_000), dict(bonus_bps=0), dict(bonus_bps=2_001),
+                dict(ltv_bps=9_400, lt_bps=9_500, bonus_bps=527), dict(reserve_factor_bps=5_001)):
+        with pytest.raises(Revert, match="InvalidRiskParameters"):
+            validate_config(dc_replace(WETH, **bad))
+    validate_config(dc_replace(WETH, ltv_bps=9_400, lt_bps=9_500, bonus_bps=526))  # boundary ok
+    # non-collateral asset: zero params required; a frozen collateral asset keeps valid params
+    validate_config(dc_replace(WETH, collateral_enabled=False, ltv_bps=0, lt_bps=0, bonus_bps=0))
+    validate_config(dc_replace(WETH, collateral_enabled=False))
+    with pytest.raises(Revert, match="InvalidRiskParameters"):
+        validate_config(dc_replace(WETH, collateral_enabled=False, ltv_bps=100, lt_bps=0, bonus_bps=0))
+    with pytest.raises(Revert, match="InvalidCap"):
+        validate_config(dc_replace(WETH, borrow_cap=0))

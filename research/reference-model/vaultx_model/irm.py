@@ -14,6 +14,9 @@ class IrmError(Exception):
     pass
 
 
+MAX_BORROW_RATE = 10 * RAY // SECONDS_PER_YEAR  # 1000% APR ceiling, as InterestRateModel.MAX_BORROW_RATE
+
+
 @dataclass(frozen=True)
 class KinkRateModel:
     base_rate: int  # per second, RAY
@@ -25,7 +28,7 @@ class KinkRateModel:
     def __post_init__(self) -> None:
         if not 0 < self.optimal_util < RAY:
             raise IrmError("InvalidOptimalUtilization")
-        if self.max_rate < self.base_rate:
+        if self.max_rate < self.base_rate or self.max_rate > MAX_BORROW_RATE:
             raise IrmError("InvalidMaxRate")
 
     @classmethod

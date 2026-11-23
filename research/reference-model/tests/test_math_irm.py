@@ -59,6 +59,8 @@ def test_invalid_irm():
         KinkRateModel(5, 1, 1, RAY // 2, 4)
     with pytest.raises(IrmError):
         USDC_IRM.borrow_rate(RAY + 1)
+    with pytest.raises(IrmError):  # above the 1000% APR ceiling
+        KinkRateModel(0, 1, 1, RAY // 2, 10 * RAY // SECONDS_PER_YEAR + 1)
 
 
 @given(st.integers(0, 2**112), st.integers(0, 2**112))

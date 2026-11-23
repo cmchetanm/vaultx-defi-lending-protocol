@@ -48,9 +48,10 @@ class AssetConfig:
 
 
 def validate_config(c: AssetConfig) -> None:
+    """Mirrors RiskManager._validate (plus the decimals check done at listing)."""
     if not 0 < c.decimals <= 18:
         raise Revert("InvalidDecimals")
-    if c.collateral_enabled:
+    if c.collateral_enabled or c.lt_bps != 0:
         if not (0 < c.ltv_bps < c.lt_bps < BPS):
             raise Revert("InvalidRiskParameters")
         if c.bonus_bps == 0 or c.bonus_bps > 2_000:
@@ -58,6 +59,8 @@ def validate_config(c: AssetConfig) -> None:
         # liquidating a position at HF just under 1 must not seize more value than it repays
         if c.lt_bps * (BPS + c.bonus_bps) >= BPS * BPS:
             raise Revert("InvalidRiskParameters")
+    elif c.ltv_bps != 0 or c.bonus_bps != 0:
+        raise Revert("InvalidRiskParameters")
     if c.reserve_factor_bps > 5_000 or c.liq_protocol_fee_bps > 5_000:
         raise Revert("InvalidRiskParameters")
     if 0 in (c.supply_cap, c.borrow_cap, c.collateral_cap):
