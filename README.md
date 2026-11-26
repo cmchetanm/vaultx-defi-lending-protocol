@@ -12,7 +12,8 @@ repayment, utilization-based interest, oracle-validated health checks and permis
 | M0 Specification and reference model | implemented and tested (Python model, 34 tests) |
 | M1 Toolchain and mocks | implemented and tested locally (`make ci` passes); GitHub CI not yet run (no remote) |
 | M2 Configuration layer (governor, risk manager, oracle, rate model) | implemented and tested locally |
-| M3–M10 | not started |
+| M3 Pool supply side and accrual | implemented and tested locally (`InsufficientLiquidity` path is exercised once borrowing exists, in M4) |
+| M4–M10 | not started |
 
 Implemented, tested, deployed, verified and audited are tracked separately. Nothing has been deployed,
 verified or audited yet.

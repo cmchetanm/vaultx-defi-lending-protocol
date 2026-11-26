@@ -7,7 +7,6 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 /// @notice TESTNET/LOCAL ONLY. Standard ERC-20 with configurable decimals and an open faucet mint.
 /// @dev The open mint is intentional for demos; such a token must never be listed on a real deployment.
 contract MockERC20 is ERC20 {
-    // slither-disable-next-line naming-convention -- forge-lint style: immutables in SCREAMING_SNAKE_CASE
     uint8 private immutable _DECIMALS;
     uint256 public immutable mintCap;
 

@@ -11,7 +11,7 @@ RPC_URL ?= http://127.0.0.1:$(ANVIL_PORT)
 ANVIL_SENDER ?= 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: help bootstrap build test test-contracts test-model test-api test-web lint fmt slither \
+.PHONY: help bootstrap build test test-contracts test-model test-api test-web lint fmt slither gas gas-update \
         vectors anvil deploy-local up down reset ci
 
 help: ## show targets
@@ -53,6 +53,12 @@ fmt: ## auto-format Solidity and Python
 	cd contracts && forge fmt
 	uv run ruff format apps packages
 
+gas: ## compare gas against the committed snapshot (non-fuzz tests)
+	cd contracts && forge snapshot --no-match-test Fuzz --check
+
+gas-update: ## refresh the gas snapshot after an intended change
+	cd contracts && forge snapshot --no-match-test Fuzz
+
 slither: ## static analysis (Slither 0.11.6, fails on low+)
 	cd contracts && uv tool run --from slither-analyzer==0.11.6 slither .
 
@@ -76,4 +82,4 @@ down: ## stop containers (keeps data)
 reset: ## stop containers AND delete the local database volume
 	$(COMPOSE) down -v
 
-ci: lint test slither ## run the CI checks locally
+ci: lint test slither gas ## run the CI checks locally

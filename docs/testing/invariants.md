@@ -6,11 +6,11 @@ Each invariant names where it is enforced. Status values: **model** = checked in
 | ID | Invariant | Model | Foundry |
 |---|---|---|---|
 | INV-1 | `balanceOf(pool) ≥ cash + totalCollateral` per asset (equality in the model, which has no donations) | ✅ `check_invariants` | M6 |
-| INV-2 | Σ user supply shares == `totalSupplyShares` | ✅ | M6 (ghost sum) |
+| INV-2 | Σ user supply shares == `totalSupplyShares` | ✅ | fuzz ✅ (`testFuzz_MultiUserSupplyWithdrawConservesShares`); M6 ghost sum |
 | INV-3 | Σ user debt shares == `totalDebtShares` | ✅ | M6 |
 | INV-4 | Σ user collateral == `totalCollateral` | ✅ | M6 |
 | INV-5 | Solvency: `cash + totalDebtAssets ≥ totalSupplyAssets + reserves` | ✅ | M6 |
-| INV-6 | `borrowIndex` and `supplyIndex` never decrease | ✅ `test_indices_monotonic` | M6 |
+| INV-6 | `borrowIndex` and `supplyIndex` never decrease | ✅ `test_indices_monotonic` | fuzz ✅ (`testFuzz_AccrualPreservesSolvencyAndMonotonicity`); M6 |
 | INV-7 | After a successful borrow or collateral withdrawal: `debtValue ≤ borrowLimit` | ✅ stateful rule | M6 |
 | INV-8 | A liquidation succeeds only if the account was liquidatable before the call | ✅ stateful rule | M6 |
 | INV-9 | `seize ≤ borrower collateral` | ✅ property and stateful | M6 |

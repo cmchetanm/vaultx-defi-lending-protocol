@@ -31,6 +31,8 @@ jobs:
       - run: forge build --sizes
       - run: forge test -vv
         env: {FOUNDRY_PROFILE: ci}
+      - name: gas regression
+        run: forge snapshot --no-match-test Fuzz --check
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "${{ env.UV_VERSION }}"}
       - name: slither
