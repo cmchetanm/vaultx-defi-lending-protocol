@@ -5,6 +5,8 @@ Python-side invariant checks. Error strings equal the Solidity custom-error name
 differential tests can compare revert reasons.
 """
 
+import copy
+import functools
 from dataclasses import dataclass, field, replace
 
 from .health import AccountHealth, AssetPosition, account_health
@@ -28,6 +30,25 @@ MAX_ASSETS = 8
 
 class Revert(Exception):
     """A call that the Solidity contract must revert, named after its custom error."""
+
+
+_STATE = ("markets", "users", "pool_balance", "treasury_balance", "events")
+
+
+def atomic(fn):
+    """EVM semantics: a reverting call leaves no trace, including accruals that ran before the revert."""
+
+    @functools.wraps(fn)
+    def wrapper(self, *args, **kwargs):
+        saved = {k: copy.deepcopy(getattr(self, k)) for k in _STATE}
+        try:
+            return fn(self, *args, **kwargs)
+        except Revert:
+            for k, v in saved.items():
+                setattr(self, k, v)
+            raise
+
+    return wrapper
 
 
 @dataclass
@@ -174,6 +195,7 @@ class Protocol:
             raise Revert("ProtocolPaused")
 
     # ---------------- supply side ----------------
+    @atomic
     def supply(self, user: str, asset: str, amount: int) -> int:
         cfg = self._cfg(asset)
         self._require_active(asset)
@@ -199,6 +221,7 @@ class Protocol:
                                             "shares": shares}))
         return shares
 
+    @atomic
     def withdraw(self, user: str, asset: str, amount: int) -> int:
         self._cfg(asset)
         self._require_active(asset)
@@ -228,6 +251,7 @@ class Protocol:
         return amount
 
     # ---------------- collateral ----------------
+    @atomic
     def deposit_collateral(self, sender: str, on_behalf: str, asset: str, amount: int) -> None:
         cfg = self._cfg(asset)
         if not cfg.collateral_enabled:
@@ -244,6 +268,7 @@ class Protocol:
         self.events.append(Event("CollateralDeposited", {"sender": sender, "user": on_behalf,
                                                          "asset": asset, "amount": amount}))
 
+    @atomic
     def withdraw_collateral(self, user: str, asset: str, amount: int) -> int:
         self._cfg(asset)
         self._require_active(asset)
@@ -256,13 +281,9 @@ class Protocol:
         if amount > bal:
             raise Revert("InsufficientCollateral")
         u.collateral[asset] = bal - amount
-        try:
-            h = self.health(user)
-            if not h.within_borrow_limit:
-                raise Revert("InsufficientCollateralValue")
-        except Revert:
-            u.collateral[asset] = bal  # atomic revert
-            raise
+        # a debt-free account can never become unhealthy: no prices needed (works during oracle outages)
+        if any(s for s in u.debt_shares.values()) and not self.health(user).within_borrow_limit:
+            raise Revert("InsufficientCollateralValue")
         m = self.markets[asset]
         self.markets[asset] = replace(m, total_collateral=m.total_collateral - amount)
         self.pool_balance[asset] -= amount
@@ -271,6 +292,7 @@ class Protocol:
         return amount
 
     # ---------------- debt ----------------
+    @atomic
     def borrow(self, user: str, asset: str, amount: int) -> int:
         cfg = self._cfg(asset)
         self._require_active(asset)
@@ -289,20 +311,16 @@ class Protocol:
         if nm.total_debt_assets > cfg.borrow_cap:
             raise Revert("BorrowCapExceeded")
         u = self._user(user)
-        old_markets, old_shares = self.markets[asset], u.debt_shares.get(asset, 0)
         self.markets[asset] = nm
-        u.debt_shares[asset] = old_shares + shares
-        try:
-            if not self.health(user).within_borrow_limit:
-                raise Revert("InsufficientCollateralValue")
-        except Revert:
-            self.markets[asset], u.debt_shares[asset] = old_markets, old_shares
-            raise
+        u.debt_shares[asset] = u.debt_shares.get(asset, 0) + shares
+        if not self.health(user).within_borrow_limit:
+            raise Revert("InsufficientCollateralValue")
         self.pool_balance[asset] -= amount
         self.events.append(Event("Borrow", {"user": user, "asset": asset, "amount": amount,
                                             "shares": shares}))
         return shares
 
+    @atomic
     def repay(self, payer: str, on_behalf: str, asset: str, amount: int) -> int:
         self._cfg(asset)
         if amount == 0:
@@ -329,6 +347,7 @@ class Protocol:
         return amount
 
     # ---------------- liquidation ----------------
+    @atomic
     def liquidate(self, liquidator: str, borrower: str, debt_asset: str, coll_asset: str,
                   amount: int) -> LiquidationAmounts:
         dcfg, ccfg = self._cfg(debt_asset), self._cfg(coll_asset)
@@ -380,6 +399,7 @@ class Protocol:
         return la
 
     # ---------------- treasury / governance ----------------
+    @atomic
     def sweep_reserves(self, asset: str, amount: int) -> None:
         self._accrue(asset)
         m = self.markets[asset]
@@ -391,6 +411,7 @@ class Protocol:
         self.pool_balance[asset] -= amount
         self.treasury_balance[asset] += amount
 
+    @atomic
     def cover_bad_debt(self, asset: str, borrower: str) -> int:
         self._accrue(asset)
         b = self._user(borrower)

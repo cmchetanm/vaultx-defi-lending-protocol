@@ -63,6 +63,7 @@ library InterestLib {
         if (m.totalDebtShares == 0) return (m, a);
 
         uint256 debtOld = totalDebtAssets(m);
+        // forge-lint: disable-next-line(calls-loop) -- reached from the pool's bounded (<= 8) health loop
         a.rate = irm.borrowRate(utilization(m.cash, debtOld));
         m.borrowIndex += m.borrowIndex.mulDivUp(a.rate * dt, MathLib.RAY);
         a.interest = totalDebtAssets(m) - debtOld;

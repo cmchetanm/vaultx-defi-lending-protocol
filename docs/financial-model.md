@@ -157,7 +157,7 @@ socialization to suppliers in the MVP (known limitation).
 | supply(a) | cash += a, supplyShares += s | shares += s, s = ⌊a·RAY/SI⌋ > 0 | down |
 | withdraw(a) | cash −= a, supplyShares −= s | s = ⌈a·RAY/SI⌉; `max` means all shares and a = ⌊s·SI/RAY⌋ | up |
 | depositCollateral(a) | totalCollateral += a | collateral += a | n/a |
-| withdrawCollateral(a) | totalCollateral −= a | collateral −= a; then `debtValue ≤ borrowLimit` | n/a |
+| withdrawCollateral(a) | totalCollateral −= a | collateral −= a; then `debtValue ≤ borrowLimit` (skipped, and no price read, when the account has no debt) | n/a |
 | borrow(a) | cash −= a, debtShares += s | s = ⌈a·RAY/BI⌉; then `debtValue ≤ borrowLimit` | up |
 | repay(a) | cash += a′, debtShares −= s | a ≥ debt means a′ = debt and s = all; else s = ⌊a·RAY/BI⌋ > 0 | down |
 | liquidate | debt market as repay; coll market totalCollateral −= seize | §6 | §6 |

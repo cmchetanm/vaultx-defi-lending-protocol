@@ -14,7 +14,8 @@ from vaultx_model.irm import KinkRateModel
 from vaultx_model.liquidation import LiquidationError, compute_liquidation
 from vaultx_model.market import MarketState, accrue
 from vaultx_model.mathlib import RAY, SECONDS_PER_YEAR, WAD
-from vaultx_model.presets import USDC_IRM, WBTC_IRM, WETH_IRM
+from vaultx_model.presets import PRICES, USDC_IRM, WBTC_IRM, WETH_IRM, demo_protocol
+from vaultx_model.protocol import MAX, Revert
 
 SEED = 20261210
 IRMS = {"USDC": USDC_IRM, "WETH": WETH_IRM, "WBTC": WBTC_IRM}
@@ -113,12 +114,111 @@ def liquidation_vectors(rng: random.Random) -> list:
     return out
 
 
+ACTORS = ["a", "b", "c"]
+ASSETS = ["USDC", "WETH", "WBTC"]
+DEC = {"USDC": 6, "WETH": 18, "WBTC": 8}
+
+
+def _snapshot(p) -> dict:
+    markets = []
+    for a in ASSETS:
+        m = p.preview_market(a)
+        markets.append([s(m.total_supply_shares), s(m.supply_index), s(m.total_debt_shares),
+                        s(m.borrow_index), s(m.cash), s(m.reserves), s(m.total_collateral)])
+    positions, health = [], []
+    for u in ACTORS:
+        user = p._user(u)
+        positions.append([[s(user.supply_shares.get(a, 0)), s(user.debt_shares.get(a, 0)),
+                           s(user.collateral.get(a, 0))] for a in ASSETS])
+        h = p.health(u)
+        health.append([s(h.collateral_value), s(h.borrow_limit), s(h.liq_adjusted_collateral),
+                       s(h.debt_value)])
+    return {"markets": markets, "positions": positions, "health": health}
+
+
+def _amount(rng: random.Random, asset: str, allow_max: bool) -> int:
+    if allow_max and rng.random() < 0.15:
+        return MAX
+    return rng.randint(1, 10 ** rng.randint(0, DEC[asset] + 6))
+
+
+def scenario_vectors(rng: random.Random) -> list:
+    """Deterministic multi-actor action sequence with the expected outcome and full state after each step.
+
+    Liquidation is excluded here (added with M5). Prices stay valid; oracle failures are unit-tested.
+    """
+    p = demo_protocol()
+    steps = []
+
+    def run(step: dict, fn) -> None:
+        try:
+            fn()
+            step["expect"] = "ok"
+        except Revert as e:
+            step["expect"] = str(e)
+        step["post"] = _snapshot(p)
+        steps.append(step)
+
+    seed = [("supply", "b", "USDC", 500_000 * 10**6), ("supply", "b", "WETH", 200 * 10**18),
+            ("supply", "b", "WBTC", 5 * 10**8), ("deposit", "a", "WETH", 50 * 10**18),
+            ("deposit", "c", "WBTC", 2 * 10**8)]
+    for op, u, a, amt in seed:
+        step = {"op": op, "actor": u, "onBehalf": u, "asset": a, "amount": s(amt)}
+        if op == "supply":
+            run(step, lambda u=u, a=a, amt=amt: p.supply(u, a, amt))
+        else:
+            run(step, lambda u=u, a=a, amt=amt: p.deposit_collateral(u, u, a, amt))
+
+    ops = ["supply"] * 3 + ["withdraw"] * 2 + ["deposit"] * 3 + ["withdrawCollateral"] * 2 \
+        + ["borrow"] * 5 + ["repay"] * 3 + ["warp"] * 2 + ["price"]
+    for _ in range(245):
+        op = rng.choice(ops)
+        u, other, a = rng.choice(ACTORS), rng.choice(ACTORS), rng.choice(ASSETS)
+        step = {"op": op, "actor": u, "onBehalf": u, "asset": a, "amount": "0"}
+        if op == "supply":
+            amt = _amount(rng, a, False)
+            step["amount"] = s(amt)
+            run(step, lambda: p.supply(u, a, amt))
+        elif op == "withdraw":
+            amt = _amount(rng, a, True)
+            step["amount"] = s(amt)
+            run(step, lambda: p.withdraw(u, a, amt))
+        elif op == "deposit":
+            amt = _amount(rng, a, False)
+            step.update(onBehalf=other, amount=s(amt))
+            run(step, lambda: p.deposit_collateral(u, other, a, amt))
+        elif op == "withdrawCollateral":
+            amt = _amount(rng, a, True)
+            step["amount"] = s(amt)
+            run(step, lambda: p.withdraw_collateral(u, a, amt))
+        elif op == "borrow":
+            amt = _amount(rng, a, False)
+            step["amount"] = s(amt)
+            run(step, lambda: p.borrow(u, a, amt))
+        elif op == "repay":
+            amt = _amount(rng, a, True)
+            step.update(onBehalf=other, amount=s(amt))
+            run(step, lambda: p.repay(u, other, a, amt))
+        elif op == "warp":
+            secs = rng.choice([1, 12, 3600, 86_400, 30 * 86_400, 365 * 86_400])
+            step["amount"] = s(secs)
+            run(step, lambda: p.warp(secs))
+        else:  # price move on a volatile asset, kept a multiple of 1e10 (8-decimal feeds)
+            a = rng.choice(["WETH", "WBTC"])
+            price = PRICES[a] * rng.randint(40, 160) // 100
+            step.update(asset=a, amount=s(price))
+            run(step, lambda: p.set_price(a, price))
+        p.check_invariants()
+    return steps
+
+
 def main() -> None:
     out_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "../../contracts/test/vectors")
     out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(SEED)
     for name, fn in [("irm", irm_vectors), ("accrual", accrual_vectors),
-                     ("health", health_vectors), ("liquidation", liquidation_vectors)]:
+                     ("health", health_vectors), ("liquidation", liquidation_vectors),
+                     ("scenario", scenario_vectors)]:
         data = {"seed": SEED, "cases": fn(rng)}
         (out_dir / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n")
         print(f"{name}: {len(data['cases'])} cases")

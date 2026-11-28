@@ -5,6 +5,7 @@ import {IInterestRateModel} from "./interfaces/IInterestRateModel.sol";
 import {ILendingPool} from "./interfaces/ILendingPool.sol";
 import {IOracleAdapter} from "./interfaces/IOracleAdapter.sol";
 import {IRiskManager} from "./interfaces/IRiskManager.sol";
+import {HealthLib} from "./libraries/HealthLib.sol";
 import {InterestLib, Market} from "./libraries/InterestLib.sol";
 import {MathLib} from "./libraries/MathLib.sol";
 import {SharesLib} from "./libraries/SharesLib.sol";
@@ -19,8 +20,11 @@ import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/Reentrancy
 /// Every state-changing entry point: nonReentrant -> validate -> accrue -> compute shares with explicit rounding
 /// -> write state -> move tokens -> emit. Liquidity is the internal `cash` counter, never balanceOf.
 ///
-/// Milestone status: M3 implements supply, withdraw and accrual. Collateral, borrowing (M4) and liquidation
-/// and reserves (M5) extend this contract.
+/// Health checks loop over RiskManager.listedAssets() (at most 8) and price only assets the account actually
+/// uses, so an outage on an unrelated feed never blocks a user.
+///
+/// Milestone status: M3 supply/withdraw/accrual, M4 collateral/borrow/repay/health. Liquidation and reserves
+/// (M5) extend this contract.
 contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
     using InterestLib for Market;
     using SharesLib for uint256;
@@ -42,6 +46,13 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
     error SupplyCapExceeded(address asset);
     error InsufficientBalance();
     error InsufficientLiquidity(address asset);
+    error NotCollateral(address asset);
+    error CollateralCapExceeded(address asset);
+    error InsufficientCollateral();
+    error InsufficientCollateralValue();
+    error BorrowPaused(address asset);
+    error BorrowCapExceeded(address asset);
+    error NoDebt();
 
     constructor(address authority, IRiskManager riskManager, IOracleAdapter oracle, address treasury)
         AccessManaged(authority)
@@ -107,6 +118,98 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
         return amount;
     }
 
+    // ================================================================== collateral
+
+    /// @notice Deposit `amount` of `asset` as collateral for `onBehalfOf`. Collateral is held idle (never lent)
+    ///         and earns no interest (ADR-0005). Allowed while paused: adding collateral only reduces risk.
+    function depositCollateral(address asset, uint256 amount, address onBehalfOf) external nonReentrant {
+        IRiskManager.AssetConfig memory cfg = _config(asset);
+        if (!cfg.collateralEnabled) revert NotCollateral(asset);
+        if (amount == 0) revert ZeroAmount();
+        if (onBehalfOf == address(0)) revert ZeroAddress();
+
+        Market storage m = _markets[asset];
+        m.totalCollateral += amount;
+        if (m.totalCollateral > cfg.collateralCap) revert CollateralCapExceeded(asset);
+        _positions[onBehalfOf][asset].collateral += amount;
+
+        TokenLib.pullExact(asset, amount);
+        emit CollateralDeposited(msg.sender, onBehalfOf, asset, amount);
+    }
+
+    /// @notice Withdraw collateral. `type(uint256).max` withdraws all of it. If the account has any debt it must
+    ///         stay within its borrow limit (LTV) afterwards; debt-free accounts need no prices.
+    function withdrawCollateral(address asset, uint256 amount) external nonReentrant returns (uint256) {
+        _config(asset);
+        if (RISK_MANAGER.paused()) revert ProtocolPaused();
+        Position storage p = _positions[msg.sender][asset];
+        if (amount == type(uint256).max) amount = p.collateral;
+        if (amount == 0) revert ZeroAmount();
+        if (amount > p.collateral) revert InsufficientCollateral();
+
+        p.collateral -= amount;
+        _markets[asset].totalCollateral -= amount;
+        if (_hasDebt(msg.sender)) _requireWithinBorrowLimit(msg.sender);
+
+        TokenLib.push(asset, msg.sender, amount);
+        emit CollateralWithdrawn(msg.sender, asset, amount);
+        return amount;
+    }
+
+    // ================================================================== debt
+
+    /// @notice Borrow `amount` of `asset` against the account's collateral across all listed assets.
+    function borrow(address asset, uint256 amount) external nonReentrant returns (uint256 shares) {
+        IRiskManager.AssetConfig memory cfg = _config(asset);
+        if (RISK_MANAGER.paused()) revert ProtocolPaused();
+        if (RISK_MANAGER.borrowPaused(asset)) revert BorrowPaused(asset);
+        if (!cfg.borrowable) revert NotBorrowable(asset);
+        if (amount == 0) revert ZeroAmount();
+
+        Market storage m = _accrue(asset, cfg);
+        if (amount > m.cash) revert InsufficientLiquidity(asset);
+        shares = amount.toDebtSharesUp(m.borrowIndex);
+        m.totalDebtShares += shares;
+        m.cash -= amount;
+        if (m.totalDebtShares.toDebtAssetsUp(m.borrowIndex) > cfg.borrowCap) revert BorrowCapExceeded(asset);
+        _positions[msg.sender][asset].debtShares += shares;
+        _requireWithinBorrowLimit(msg.sender);
+
+        TokenLib.push(asset, msg.sender, amount);
+        emit Borrow(msg.sender, asset, amount, shares);
+    }
+
+    /// @notice Repay debt of `onBehalfOf` from the caller's tokens. Any `amount` at or above the current debt
+    ///         (e.g. type(uint256).max) repays exactly the debt, rounded up. Allowed while paused.
+    function repay(address asset, uint256 amount, address onBehalfOf)
+        external
+        nonReentrant
+        returns (uint256)
+    {
+        IRiskManager.AssetConfig memory cfg = _config(asset);
+        if (amount == 0) revert ZeroAmount();
+
+        Market storage m = _accrue(asset, cfg);
+        Position storage p = _positions[onBehalfOf][asset];
+        uint256 debt = p.debtShares.toDebtAssetsUp(m.borrowIndex);
+        if (debt == 0) revert NoDebt();
+        uint256 shares;
+        if (amount >= debt) {
+            amount = debt;
+            shares = p.debtShares;
+        } else {
+            shares = amount.toDebtSharesDown(m.borrowIndex);
+            if (shares == 0) revert ZeroShares();
+        }
+        p.debtShares -= shares;
+        m.totalDebtShares -= shares;
+        m.cash += amount;
+
+        TokenLib.pullExact(asset, amount);
+        emit Repay(msg.sender, onBehalfOf, asset, amount, shares);
+        return amount;
+    }
+
     // ================================================================== accrual
 
     /// @notice Settle interest for `asset` up to now. Permissionless; RiskManager calls it before IRM or
@@ -144,8 +247,58 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
     }
 
     /// @notice Market state as it would be after accruing to the current block (no state change).
-    function previewMarket(address asset) public view returns (Market memory m) {
-        IRiskManager.AssetConfig memory cfg = _config(asset);
+    function previewMarket(address asset) public view returns (Market memory) {
+        return _previewMarket(asset, _config(asset));
+    }
+
+    function getPosition(address user, address asset) external view returns (Position memory) {
+        return _positions[user][asset];
+    }
+
+    /// @notice Current supplier claim including accrued interest.
+    function supplyBalanceOf(address user, address asset) external view returns (uint256) {
+        return _positions[user][asset].supplyShares.toSupplyAssetsDown(previewMarket(asset).supplyIndex);
+    }
+
+    /// @notice Current debt of `user` in `asset` including accrued interest (rounded up).
+    function debtBalanceOf(address user, address asset) external view returns (uint256) {
+        return _positions[user][asset].debtShares.toDebtAssetsUp(previewMarket(asset).borrowIndex);
+    }
+
+    /// @notice Valuation of `user`'s whole account at current oracle prices. Reverts if a needed price is invalid.
+    // forge-lint: disable-next-item(calls-loop) -- bounded (<= 8 listed assets) calls to the protocol's own
+    // RiskManager, OracleAdapter and rate models; failing closed when a needed price is invalid is intended
+    // slither-disable-next-line calls-loop
+    function accountHealth(address user) public view returns (HealthLib.AccountHealth memory h) {
+        address[] memory assets = RISK_MANAGER.listedAssets();
+        for (uint256 i; i < assets.length; ++i) {
+            address asset = assets[i];
+            Position memory p = _positions[user][asset];
+            if (p.collateral == 0 && p.debtShares == 0) continue; // unused assets are never priced
+            IRiskManager.AssetConfig memory cfg = RISK_MANAGER.getAssetConfig(asset);
+            uint256 debt =
+                p.debtShares == 0 ? 0 : p.debtShares.toDebtAssetsUp(_previewMarket(asset, cfg).borrowIndex);
+            HealthLib.add(
+                h, p.collateral, debt, ORACLE.getPrice(asset), cfg.decimals, cfg.ltvBps, cfg.liqThresholdBps
+            );
+        }
+    }
+
+    /// @notice Health factor (WAD). type(uint256).max without debt (no prices needed); below 1e18 means
+    ///         liquidatable.
+    function healthFactor(address user) external view returns (uint256) {
+        if (!_hasDebt(user)) return type(uint256).max;
+        return HealthLib.healthFactor(accountHealth(user));
+    }
+
+    // ================================================================== internal
+
+    // slither-disable-next-line timestamp,incorrect-equality -- supplyIndex == 0 is the lazy-init sentinel, not a balance (F-012)
+    function _previewMarket(address asset, IRiskManager.AssetConfig memory cfg)
+        internal
+        view
+        returns (Market memory m)
+    {
         m = _markets[asset];
         if (m.supplyIndex == 0) {
             m.supplyIndex = MathLib.RAY;
@@ -159,16 +312,17 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
         );
     }
 
-    function getPosition(address user, address asset) external view returns (Position memory) {
-        return _positions[user][asset];
+    function _hasDebt(address user) internal view returns (bool) {
+        address[] memory assets = RISK_MANAGER.listedAssets();
+        for (uint256 i; i < assets.length; ++i) {
+            if (_positions[user][assets[i]].debtShares != 0) return true;
+        }
+        return false;
     }
 
-    /// @notice Current supplier claim including accrued interest.
-    function supplyBalanceOf(address user, address asset) external view returns (uint256) {
-        return _positions[user][asset].supplyShares.toSupplyAssetsDown(previewMarket(asset).supplyIndex);
+    function _requireWithinBorrowLimit(address user) internal view {
+        if (!HealthLib.isWithinBorrowLimit(accountHealth(user))) revert InsufficientCollateralValue();
     }
-
-    // ================================================================== internal
 
     function _config(address asset) internal view returns (IRiskManager.AssetConfig memory cfg) {
         cfg = RISK_MANAGER.getAssetConfig(asset);

@@ -120,6 +120,8 @@ def test_oracle_outage_fails_closed_but_keeps_exits_open(p):
     p.repay("alice", "alice", "USDC", usdc(100))
     p.deposit_collateral("alice", "alice", "WETH", weth(1))
     p.withdraw("dave", "WETH", MAX)  # supply exits never need a price
+    p.deposit_collateral("erin", "erin", "WETH", weth(1))
+    p.withdraw_collateral("erin", "WETH", MAX)  # debt-free: no price needed
     p.check_invariants()
 
 
@@ -199,3 +201,15 @@ def test_config_validation_matches_risk_manager():
         validate_config(dc_replace(WETH, collateral_enabled=False, ltv_bps=100, lt_bps=0, bonus_bps=0))
     with pytest.raises(Revert, match="InvalidCap"):
         validate_config(dc_replace(WETH, borrow_cap=0))
+
+
+def test_reverted_calls_leave_no_trace_including_accrual(p):
+    """Regression: a reverting call must not persist the accrual it performed first (EVM atomicity)."""
+    from vaultx_model.protocol import Revert as R
+
+    _alice_at_limit(p)
+    p.warp(86_400)
+    before = p.markets["USDC"]
+    with pytest.raises(R, match="InsufficientCollateralValue"):
+        p.borrow("alice", "USDC", usdc(10_000))
+    assert p.markets["USDC"] == before  # last_accrual and indices unchanged

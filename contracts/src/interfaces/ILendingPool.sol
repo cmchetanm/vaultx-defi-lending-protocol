@@ -13,6 +13,14 @@ interface ILendingPool is IAccrualHook {
 
     event Supply(address indexed user, address indexed asset, uint256 amount, uint256 shares);
     event Withdraw(address indexed user, address indexed asset, uint256 amount, uint256 shares);
+    event CollateralDeposited(
+        address indexed sender, address indexed user, address indexed asset, uint256 amount
+    );
+    event CollateralWithdrawn(address indexed user, address indexed asset, uint256 amount);
+    event Borrow(address indexed user, address indexed asset, uint256 amount, uint256 shares);
+    event Repay(
+        address indexed payer, address indexed user, address indexed asset, uint256 amount, uint256 shares
+    );
     event Accrued(
         address indexed asset,
         uint256 borrowIndex,
@@ -25,6 +33,18 @@ interface ILendingPool is IAccrualHook {
     function supply(address asset, uint256 amount) external returns (uint256 shares);
 
     function withdraw(address asset, uint256 amount) external returns (uint256 withdrawn);
+
+    function depositCollateral(address asset, uint256 amount, address onBehalfOf) external;
+
+    function withdrawCollateral(address asset, uint256 amount) external returns (uint256);
+
+    function borrow(address asset, uint256 amount) external returns (uint256 shares);
+
+    function repay(address asset, uint256 amount, address onBehalfOf) external returns (uint256);
+
+    function debtBalanceOf(address user, address asset) external view returns (uint256);
+
+    function healthFactor(address user) external view returns (uint256);
 
     function getMarket(address asset) external view returns (Market memory);
 
