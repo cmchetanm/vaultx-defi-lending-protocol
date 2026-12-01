@@ -7,6 +7,7 @@ import {IOracleAdapter} from "./interfaces/IOracleAdapter.sol";
 import {IRiskManager} from "./interfaces/IRiskManager.sol";
 import {HealthLib} from "./libraries/HealthLib.sol";
 import {InterestLib, Market} from "./libraries/InterestLib.sol";
+import {LiquidationLib} from "./libraries/LiquidationLib.sol";
 import {MathLib} from "./libraries/MathLib.sol";
 import {SharesLib} from "./libraries/SharesLib.sol";
 import {TokenLib} from "./libraries/TokenLib.sol";
@@ -23,8 +24,8 @@ import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/Reentrancy
 /// Health checks loop over RiskManager.listedAssets() (at most 8) and price only assets the account actually
 /// uses, so an outage on an unrelated feed never blocks a user.
 ///
-/// Milestone status: M3 supply/withdraw/accrual, M4 collateral/borrow/repay/health. Liquidation and reserves
-/// (M5) extend this contract.
+/// Liquidation (M5) is permissionless, stays open while the protocol is paused (ADR-0006) and only stops on the
+/// separate liquidation pause. Reserves leave the pool only to the immutable TREASURY.
 contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
     using InterestLib for Market;
     using SharesLib for uint256;
@@ -53,6 +54,10 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
     error BorrowPaused(address asset);
     error BorrowCapExceeded(address asset);
     error NoDebt();
+    error LiquidationPaused();
+    error PositionHealthy();
+    error BorrowerHasCollateral();
+    error InsufficientReserves();
 
     constructor(address authority, IRiskManager riskManager, IOracleAdapter oracle, address treasury)
         AccessManaged(authority)
@@ -210,6 +215,98 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
         return amount;
     }
 
+    // ================================================================== liquidation
+
+    /// @notice Repay up to `amount` of `borrower`'s `debtAsset` debt and seize `collateralAsset` at the
+    ///         configured bonus. Requires the borrower to be liquidatable (liquidation-adjusted collateral strictly
+    ///         below debt). The repay is capped by the close factor, except that a position whose debt value is at
+    ///         most the dust threshold may be closed in full. Self-liquidation is allowed and never profitable.
+    /// @return repaid debt-asset units taken from the caller
+    /// @return seized collateral units removed from the borrower (the caller receives seized - protocol fee)
+    function liquidate(address borrower, address debtAsset, address collateralAsset, uint256 amount)
+        external
+        nonReentrant
+        returns (uint256 repaid, uint256 seized)
+    {
+        IRiskManager.AssetConfig memory dcfg = _config(debtAsset);
+        IRiskManager.AssetConfig memory ccfg = _config(collateralAsset);
+        if (RISK_MANAGER.liquidationPaused()) revert LiquidationPaused();
+        if (amount == 0) revert ZeroAmount();
+
+        Market storage m = _accrue(debtAsset, dcfg);
+        if (!HealthLib.isLiquidatable(accountHealth(borrower))) revert PositionHealthy();
+        uint256 held = _positions[borrower][debtAsset].debtShares;
+        uint256 debt = held.toDebtAssetsUp(m.borrowIndex);
+        if (debt == 0) revert NoDebt();
+
+        LiquidationLib.Amounts memory a =
+            _quoteLiquidation(borrower, debtAsset, collateralAsset, amount, debt, dcfg, ccfg);
+        uint256 shares;
+        if (a.repay == debt) {
+            shares = held;
+        } else {
+            shares = a.repay.toDebtSharesDown(m.borrowIndex);
+            if (shares == 0) revert ZeroShares();
+        }
+
+        _positions[borrower][debtAsset].debtShares = held - shares;
+        m.totalDebtShares -= shares;
+        m.cash += a.repay;
+        _positions[borrower][collateralAsset].collateral -= a.seize;
+        _markets[collateralAsset].totalCollateral -= a.seize;
+
+        TokenLib.pullExact(debtAsset, a.repay);
+        TokenLib.push(collateralAsset, msg.sender, a.liquidatorCollateral);
+        if (a.protocolFee != 0) TokenLib.push(collateralAsset, TREASURY, a.protocolFee);
+        emit Liquidation(msg.sender, borrower, debtAsset, collateralAsset, a.repay, a.seize, a.protocolFee);
+        if (!_hasCollateral(borrower) && _hasDebt(borrower)) emit UnbackedDebt(borrower);
+        return (a.repay, a.seize);
+    }
+
+    // ================================================================== reserves (TREASURER)
+
+    /// @notice Move `amount` of accrued reserves of `asset` to the treasury. Only cash can be swept.
+    function sweepReserves(address asset, uint256 amount) external nonReentrant restricted {
+        IRiskManager.AssetConfig memory cfg = _config(asset);
+        if (amount == 0) revert ZeroAmount();
+        Market storage m = _accrue(asset, cfg);
+        if (amount > m.reserves) revert InsufficientReserves();
+        if (amount > m.cash) revert InsufficientLiquidity(asset);
+        m.reserves -= amount;
+        m.cash -= amount;
+
+        TokenLib.push(asset, TREASURY, amount);
+        // forge-lint: disable-next-line(reentrancy-events) -- only prior calls: AccessManager.canCall (restricted), views, and the transfer to the immutable treasury (F-015)
+        emit ReservesSwept(asset, amount);
+    }
+
+    /// @notice Write off `borrower`'s `asset` debt against reserves, up to the reserves available. Only for an
+    ///         account with no collateral left (bad debt, signalled by UnbackedDebt). Moves no tokens: the debt
+    ///         claim and the reserves claim on the pool shrink together, so suppliers are unaffected.
+    function coverBadDebt(address asset, address borrower)
+        external
+        nonReentrant
+        restricted
+        returns (uint256 covered)
+    {
+        IRiskManager.AssetConfig memory cfg = _config(asset);
+        Market storage m = _accrue(asset, cfg);
+        if (_hasCollateral(borrower)) revert BorrowerHasCollateral();
+        Position storage p = _positions[borrower][asset];
+        uint256 held = p.debtShares;
+        uint256 debt = held.toDebtAssetsUp(m.borrowIndex);
+        if (debt == 0) revert NoDebt();
+        covered = debt < m.reserves ? debt : m.reserves;
+        uint256 shares = covered == debt ? held : covered.toDebtSharesDown(m.borrowIndex);
+        if (shares == 0) revert InsufficientReserves();
+
+        p.debtShares = held - shares;
+        m.totalDebtShares -= shares;
+        m.reserves -= covered;
+        // forge-lint: disable-next-line(reentrancy-events) -- the only prior external calls are AccessManager.canCall and views (F-015)
+        emit BadDebtCovered(asset, borrower, covered, shares);
+    }
+
     // ================================================================== accrual
 
     /// @notice Settle interest for `asset` up to now. Permissionless; RiskManager calls it before IRM or
@@ -236,6 +333,7 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
         m.reserves = next.reserves;
         m.lastAccrual = next.lastAccrual;
         if (a.interest != 0) {
+            // forge-lint: disable-next-line(reentrancy-events) -- prior calls are views (RiskManager, IRM) or AccessManager.canCall (F-015)
             emit Accrued(asset, next.borrowIndex, next.supplyIndex, a.interest, a.reserveCut, a.rate);
         }
     }
@@ -316,6 +414,40 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
         address[] memory assets = RISK_MANAGER.listedAssets();
         for (uint256 i; i < assets.length; ++i) {
             if (_positions[user][assets[i]].debtShares != 0) return true;
+        }
+        return false;
+    }
+
+    function _quoteLiquidation(
+        address borrower,
+        address debtAsset,
+        address collateralAsset,
+        uint256 amount,
+        uint256 debt,
+        IRiskManager.AssetConfig memory dcfg,
+        IRiskManager.AssetConfig memory ccfg
+    ) internal view returns (LiquidationLib.Amounts memory) {
+        return LiquidationLib.compute(
+            LiquidationLib.Params({
+                debt: debt,
+                requestedRepay: amount,
+                priceDebt: ORACLE.getPrice(debtAsset),
+                decimalsDebt: dcfg.decimals,
+                priceCollateral: ORACLE.getPrice(collateralAsset),
+                decimalsCollateral: ccfg.decimals,
+                collateralBalance: _positions[borrower][collateralAsset].collateral,
+                bonusBps: ccfg.liqBonusBps,
+                protocolFeeBps: ccfg.liqProtocolFeeBps,
+                closeFactorBps: RISK_MANAGER.closeFactorBps(),
+                dustUsd: RISK_MANAGER.liquidationDustUsd()
+            })
+        );
+    }
+
+    function _hasCollateral(address user) internal view returns (bool) {
+        address[] memory assets = RISK_MANAGER.listedAssets();
+        for (uint256 i; i < assets.length; ++i) {
+            if (_positions[user][assets[i]].collateral != 0) return true;
         }
         return false;
     }

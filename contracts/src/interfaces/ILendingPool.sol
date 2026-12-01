@@ -30,6 +30,20 @@ interface ILendingPool is IAccrualHook {
         uint256 borrowRate
     );
 
+    event Liquidation(
+        address indexed liquidator,
+        address indexed borrower,
+        address indexed debtAsset,
+        address collateralAsset,
+        uint256 repaid,
+        uint256 seized,
+        uint256 protocolFee
+    );
+    /// @notice The borrower has no collateral left but still owes debt (bad debt; see coverBadDebt).
+    event UnbackedDebt(address indexed borrower);
+    event ReservesSwept(address indexed asset, uint256 amount);
+    event BadDebtCovered(address indexed asset, address indexed borrower, uint256 amount, uint256 shares);
+
     function supply(address asset, uint256 amount) external returns (uint256 shares);
 
     function withdraw(address asset, uint256 amount) external returns (uint256 withdrawn);
@@ -41,6 +55,14 @@ interface ILendingPool is IAccrualHook {
     function borrow(address asset, uint256 amount) external returns (uint256 shares);
 
     function repay(address asset, uint256 amount, address onBehalfOf) external returns (uint256);
+
+    function liquidate(address borrower, address debtAsset, address collateralAsset, uint256 amount)
+        external
+        returns (uint256 repaid, uint256 seized);
+
+    function sweepReserves(address asset, uint256 amount) external;
+
+    function coverBadDebt(address asset, address borrower) external returns (uint256 covered);
 
     function debtBalanceOf(address user, address asset) external view returns (uint256);
 

@@ -133,7 +133,8 @@ def _snapshot(p) -> dict:
         h = p.health(u)
         health.append([s(h.collateral_value), s(h.borrow_limit), s(h.liq_adjusted_collateral),
                        s(h.debt_value)])
-    return {"markets": markets, "positions": positions, "health": health}
+    treasury = [s(p.treasury_balance[a]) for a in ASSETS]
+    return {"markets": markets, "positions": positions, "health": health, "treasury": treasury}
 
 
 def _amount(rng: random.Random, asset: str, allow_max: bool) -> int:
@@ -145,7 +146,8 @@ def _amount(rng: random.Random, asset: str, allow_max: bool) -> int:
 def scenario_vectors(rng: random.Random) -> list:
     """Deterministic multi-actor action sequence with the expected outcome and full state after each step.
 
-    Liquidation is excluded here (added with M5). Prices stay valid; oracle failures are unit-tested.
+    Includes liquidations (biased towards accounts that are actually liquidatable), reserve sweeps and bad-debt
+    cover. Prices stay valid; oracle failures are unit-tested.
     """
     p = demo_protocol()
     steps = []
@@ -170,8 +172,9 @@ def scenario_vectors(rng: random.Random) -> list:
             run(step, lambda u=u, a=a, amt=amt: p.deposit_collateral(u, u, a, amt))
 
     ops = ["supply"] * 3 + ["withdraw"] * 2 + ["deposit"] * 3 + ["withdrawCollateral"] * 2 \
-        + ["borrow"] * 5 + ["repay"] * 3 + ["warp"] * 2 + ["price"]
-    for _ in range(245):
+        + ["borrow"] * 5 + ["repay"] * 3 + ["warp"] * 2 + ["price"] * 2 + ["liquidate"] * 3 \
+        + ["sweep", "cover"]
+    for _ in range(395):
         op = rng.choice(ops)
         u, other, a = rng.choice(ACTORS), rng.choice(ACTORS), rng.choice(ASSETS)
         step = {"op": op, "actor": u, "onBehalf": u, "asset": a, "amount": "0"}
@@ -193,6 +196,10 @@ def scenario_vectors(rng: random.Random) -> list:
             run(step, lambda: p.withdraw_collateral(u, a, amt))
         elif op == "borrow":
             amt = _amount(rng, a, False)
+            h = p.health(u)
+            if h.borrow_limit > h.debt_value and rng.random() < 0.5:  # aim near the limit
+                room = (h.borrow_limit - h.debt_value) * rng.randint(90, 100) // 100
+                amt = max(1, room * 10**DEC[a] // p._price(a))
             step["amount"] = s(amt)
             run(step, lambda: p.borrow(u, a, amt))
         elif op == "repay":
@@ -203,6 +210,27 @@ def scenario_vectors(rng: random.Random) -> list:
             secs = rng.choice([1, 12, 3600, 86_400, 30 * 86_400, 365 * 86_400])
             step["amount"] = s(secs)
             run(step, lambda: p.warp(secs))
+        elif op == "liquidate":
+            liquidatable = [x for x in ACTORS if p.health(x).liquidatable]
+            if liquidatable and rng.random() < 0.8:
+                other = rng.choice(liquidatable)
+                owed = [x for x in ASSETS if p.debt_of(other, x)]
+                held = [x for x in ASSETS if p._user(other).collateral.get(x, 0)]
+                a = rng.choice(owed)
+                c = rng.choice(held) if held else rng.choice(ASSETS)
+            else:
+                c = rng.choice(ASSETS)
+            amt = _amount(rng, a, True)
+            step.update(onBehalf=other, asset=a, collateral=c, amount=s(amt))
+            run(step, lambda: p.liquidate(u, other, a, c, amt))
+        elif op == "sweep":  # executed by the treasurer role
+            r = p.preview_market(a).reserves
+            amt = rng.choice([r, r // 2, r + 1, 0]) if r else rng.choice([0, 1])
+            step["amount"] = s(amt)
+            run(step, lambda: p.sweep_reserves(a, amt))
+        elif op == "cover":  # executed by the treasurer role
+            step["onBehalf"] = other
+            run(step, lambda: p.cover_bad_debt(a, other))
         else:  # price move on a volatile asset, kept a multiple of 1e10 (8-decimal feeds)
             a = rng.choice(["WETH", "WBTC"])
             price = PRICES[a] * rng.randint(40, 160) // 100
@@ -219,9 +247,15 @@ def main() -> None:
     for name, fn in [("irm", irm_vectors), ("accrual", accrual_vectors),
                      ("health", health_vectors), ("liquidation", liquidation_vectors),
                      ("scenario", scenario_vectors)]:
-        data = {"seed": SEED, "cases": fn(rng)}
-        (out_dir / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n")
-        print(f"{name}: {len(data['cases'])} cases")
+        cases = fn(rng)
+        if name == "scenario":
+            # JSON Lines: the Foundry replay reads one small step at a time (vm.readLine) instead of re-parsing
+            # a ~1 MB document per field, which exhausts EVM memory
+            lines = [json.dumps(c, separators=(",", ":")) for c in cases]
+            (out_dir / "scenario.jsonl").write_text("\n".join(lines) + "\n")
+        else:
+            (out_dir / f"{name}.json").write_text(json.dumps({"seed": SEED, "cases": cases}, indent=1) + "\n")
+        print(f"{name}: {len(cases)} cases")
 
 
 if __name__ == "__main__":

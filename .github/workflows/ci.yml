@@ -53,7 +53,9 @@ jobs:
         run: |
           uv run python scripts/gen_vectors.py ../../contracts/test/vectors
           uv run python scripts/gen_examples.py ../../docs/financial-model-examples.md
-          git diff --exit-code -- ../../contracts/test/vectors ../../docs/financial-model-examples.md
+          # porcelain also catches new untracked files, which git diff would miss
+          changed="$(git status --porcelain -- ../../contracts/test/vectors ../../docs/financial-model-examples.md)"
+          if [ -n "$changed" ]; then echo "$changed"; git diff; exit 1; fi
 
   backend:
     runs-on: ubuntu-24.04

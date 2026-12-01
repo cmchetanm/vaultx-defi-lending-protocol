@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+import {LendingPool} from "src/LendingPool.sol";
+import {ProtocolTreasury} from "src/ProtocolTreasury.sol";
 import {RiskManager} from "src/RiskManager.sol";
 import {VaultXGovernor} from "src/VaultXGovernor.sol";
 import {Roles} from "src/libraries/Roles.sol";
@@ -26,6 +28,23 @@ library RoleConfig {
         s[1] = RiskManager.pauseLiquidations.selector;
         s[2] = RiskManager.pauseSupply.selector;
         s[3] = RiskManager.pauseBorrow.selector;
+    }
+
+    function poolTreasurerSelectors() internal pure returns (bytes4[] memory s) {
+        s = new bytes4[](2);
+        s[0] = LendingPool.sweepReserves.selector;
+        s[1] = LendingPool.coverBadDebt.selector;
+    }
+
+    function treasurySelectors() internal pure returns (bytes4[] memory s) {
+        s = new bytes4[](1);
+        s[0] = ProtocolTreasury.withdraw.selector;
+    }
+
+    /// @notice Role mapping for the pool and treasury (deployed after the configuration layer).
+    function configurePool(VaultXGovernor gov, address pool, address treasury) internal {
+        gov.setTargetFunctionRole(pool, poolTreasurerSelectors(), Roles.TREASURER);
+        gov.setTargetFunctionRole(treasury, treasurySelectors(), Roles.TREASURER);
     }
 
     function configure(VaultXGovernor gov, address riskManager) internal {

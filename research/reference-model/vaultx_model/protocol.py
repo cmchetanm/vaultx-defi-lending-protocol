@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 
 from .health import AccountHealth, AssetPosition, account_health
 from .irm import KinkRateModel
-from .liquidation import LiquidationAmounts, compute_liquidation
+from .liquidation import LiquidationAmounts, LiquidationError, compute_liquidation
 from .market import (
     MarketState,
     accrue,
@@ -366,14 +366,17 @@ class Protocol:
         debt = debt_assets_of(held, m.borrow_index)
         if debt == 0:
             raise Revert("NoDebt")
-        la = compute_liquidation(
-            debt=debt, requested_repay=amount,
-            p_debt=self._price(debt_asset), d_debt=dcfg.decimals,
-            p_coll=self._price(coll_asset), d_coll=ccfg.decimals,
-            collateral_balance=b.collateral.get(coll_asset, 0),
-            bonus_bps=ccfg.bonus_bps, protocol_fee_bps=ccfg.liq_protocol_fee_bps,
-            close_factor_bps=self.close_factor_bps, dust_usd=self.dust_usd,
-        )
+        try:
+            la = compute_liquidation(
+                debt=debt, requested_repay=amount,
+                p_debt=self._price(debt_asset), d_debt=dcfg.decimals,
+                p_coll=self._price(coll_asset), d_coll=ccfg.decimals,
+                collateral_balance=b.collateral.get(coll_asset, 0),
+                bonus_bps=ccfg.bonus_bps, protocol_fee_bps=ccfg.liq_protocol_fee_bps,
+                close_factor_bps=self.close_factor_bps, dust_usd=self.dust_usd,
+            )
+        except LiquidationError as e:  # same custom error names as LiquidationLib / LendingPool
+            raise Revert(str(e)) from e
         if la.repay == debt:
             shares = held
         else:
@@ -401,6 +404,9 @@ class Protocol:
     # ---------------- treasury / governance ----------------
     @atomic
     def sweep_reserves(self, asset: str, amount: int) -> None:
+        self._cfg(asset)
+        if amount == 0:
+            raise Revert("ZeroAmount")
         self._accrue(asset)
         m = self.markets[asset]
         if amount > m.reserves:

@@ -213,3 +213,32 @@ def test_reverted_calls_leave_no_trace_including_accrual(p):
     with pytest.raises(R, match="InsufficientCollateralValue"):
         p.borrow("alice", "USDC", usdc(10_000))
     assert p.markets["USDC"] == before  # last_accrual and indices unchanged
+
+
+def test_liquidation_math_errors_are_reverts_and_atomic(p):
+    """LiquidationError surfaces as Revert with the Solidity error name, and the debt accrual is rolled back."""
+    _alice_at_limit(p)
+    p.set_price("WETH", 1_800 * WAD)
+    p.warp(3_600)
+    p.set_price("WETH", 1_800 * WAD)
+    before = p.markets["USDC"]
+    with pytest.raises(Revert, match="NoCollateral"):
+        p.liquidate("liq", "alice", "USDC", "WBTC", usdc(1))
+    assert p.markets["USDC"] == before
+
+
+def test_sweep_and_cover_bad_debt(p):
+    _alice_at_limit(p)
+    with pytest.raises(Revert, match="ZeroAmount"):
+        p.sweep_reserves("USDC", 0)
+    p.set_price("WETH", 100 * WAD)
+    la = p.liquidate("liq", "alice", "USDC", "WETH", MAX)
+    assert la.capped_by_collateral and la.seize == weth(10)
+    assert any(e.name == "UnbackedDebt" for e in p.events)
+    with pytest.raises(Revert, match="InsufficientReserves"):
+        p.cover_bad_debt("USDC", "alice")
+    p.warp(SECONDS_PER_YEAR)
+    reserves = p.preview_market("USDC").reserves
+    assert p.cover_bad_debt("USDC", "alice") == reserves
+    assert p.markets["USDC"].reserves == 0
+    p.check_invariants()
