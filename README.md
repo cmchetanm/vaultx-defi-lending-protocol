@@ -9,13 +9,14 @@ repayment, utilization-based interest, oracle-validated health checks and permis
 
 | Milestone | State |
 |---|---|
-| M0 Specification and reference model | implemented and tested (Python model, 38 tests) |
+| M0 Specification and reference model | implemented and tested (Python model, 40 tests) |
 | M1 Toolchain and mocks | implemented and tested locally (`make ci` passes); GitHub CI not yet run (no remote) |
 | M2 Configuration layer (governor, risk manager, oracle, rate model) | implemented and tested locally |
 | M3 Pool supply side and accrual | implemented and tested locally |
 | M4 Collateral, borrow, repay, health | implemented and tested locally: 60 health vectors, differential replay against the reference model (`test/integration/ScenarioReplay.t.sol`) |
 | M5 Liquidation and treasury | implemented and tested locally: 80 liquidation vectors, 400-step replay including liquidations, reserve sweeps and bad-debt cover |
-| M6–M10 | not started |
+| M6 Fuzz, invariants, adversarial, security | implemented and run locally: stateful invariants (up to 262,144 random calls), 26 adversarial tests, live differential fuzzing against the Python model (`make diff-fuzz`); Slither clean; gas and size report in `docs/security/gas-and-size.md` |
+| M7–M10 | not started |
 
 Implemented, tested, deployed, verified and audited are tracked separately. Nothing has been deployed,
 verified or audited yet.

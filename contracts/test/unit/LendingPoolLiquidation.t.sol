@@ -162,7 +162,7 @@ contract LendingPoolLiquidationTest is PoolFixture {
         vm.expectRevert(LendingPool.InsufficientReserves.selector); // nothing has accrued yet
         pool.coverBadDebt(address(usdc), alice);
 
-        vm.warp(block.timestamp + 365 days);
+        vm.warp(vm.getBlockTimestamp() + 365 days);
         Market memory before = pool.previewMarket(address(usdc));
         assertGt(before.reserves, 0);
 
@@ -203,7 +203,7 @@ contract LendingPoolLiquidationTest is PoolFixture {
         _aliceAtLimit();
         wethFeed.setPrice(1800e8);
         fund(usdc, liquidator, 15_000e6);
-        vm.warp(block.timestamp + 1 hours + 1); // WETH heartbeat is 1 hour
+        vm.warp(vm.getBlockTimestamp() + 1 hours + 1); // WETH heartbeat is 1 hour
         usdcFeed.setPrice(1e8);
         (,,, uint256 updatedAt,) = wethFeed.latestRoundData();
         vm.expectRevert(abi.encodeWithSelector(OracleAdapter.StalePrice.selector, address(weth), updatedAt));
@@ -233,7 +233,7 @@ contract LendingPoolLiquidationTest is PoolFixture {
 
     function test_SweepReservesAndTreasuryWithdrawal() public {
         _aliceAtLimit();
-        vm.warp(block.timestamp + 365 days);
+        vm.warp(vm.getBlockTimestamp() + 365 days);
         uint256 reserves = pool.previewMarket(address(usdc)).reserves;
         assertGt(reserves, 0);
 
@@ -271,7 +271,7 @@ contract LendingPoolLiquidationTest is PoolFixture {
         _deposit(alice, weth, 100e18);
         vm.prank(alice);
         pool.borrow(address(usdc), 10_000e6); // 100% utilization: cash is zero
-        vm.warp(block.timestamp + 30 days);
+        vm.warp(vm.getBlockTimestamp() + 30 days);
         uint256 reserves = pool.previewMarket(address(usdc)).reserves;
         vm.prank(treasurer);
         vm.expectRevert(abi.encodeWithSelector(LendingPool.InsufficientLiquidity.selector, address(usdc)));

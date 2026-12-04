@@ -12,11 +12,12 @@ optimizer_runs = 200
 via_ir = false
 auto_detect_solc = false
 ffi = false
+no_match_path = "test/differential/*"   # needs ffi; run with FOUNDRY_PROFILE=diff (make diff-fuzz)
 fs_permissions = [
   { access = "read", path = "./test/vectors" },
   { access = "read-write", path = "./deployments" },
 ]
-gas_reports = ["LendingPool", "RiskManager", "OracleAdapter", "InterestRateModel"]
+gas_reports = ["LendingPool", "RiskManager", "OracleAdapter", "InterestRateModel", "ProtocolTreasury"]
 
 [profile.default.fuzz]
 runs = 1000
@@ -46,6 +47,9 @@ depth = 256
 [profile.diff]
 ffi = true
 match_path = "test/differential/*"
+no_match_path = "none/*"
+[profile.diff.fuzz]
+runs = 256   # each run spawns the Python model (~75 ms)
 
 [fmt]
 line_length = 110

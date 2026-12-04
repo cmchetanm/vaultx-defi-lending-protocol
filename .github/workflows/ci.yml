@@ -38,6 +38,22 @@ jobs:
       - name: slither
         run: uv tool run --from slither-analyzer==0.11.6 slither .
 
+  differential:
+    # Solidity libraries vs the Python reference model on fuzzer-chosen inputs (ffi; ~256 runs per property)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {submodules: recursive, persist-credentials: false}
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: {version: "${{ env.FOUNDRY_VERSION }}"}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "${{ env.UV_VERSION }}"}
+      - run: uv sync --frozen
+        working-directory: research/reference-model
+      - run: forge test
+        working-directory: contracts
+        env: {FOUNDRY_PROFILE: diff}
+
   reference-model:
     runs-on: ubuntu-24.04
     defaults: {run: {working-directory: research/reference-model}}

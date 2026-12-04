@@ -12,7 +12,7 @@ ANVIL_SENDER ?= 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 COMPOSE := docker compose -f infra/docker-compose.yml
 
 .PHONY: help bootstrap build test test-contracts test-model test-api test-web lint fmt slither gas gas-update \
-        vectors anvil deploy-local up down reset ci
+        vectors diff-fuzz anvil deploy-local up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -53,6 +53,10 @@ fmt: ## auto-format Solidity and Python
 	cd contracts && forge fmt
 	uv run ruff format apps packages
 
+diff-fuzz: ## live differential fuzzing: Solidity libraries vs the Python model through ffi
+	cd research/reference-model && uv sync --frozen --quiet
+	cd contracts && FOUNDRY_PROFILE=diff forge test
+
 gas: ## compare gas against the committed snapshot (non-fuzz tests)
 	cd contracts && forge snapshot --no-match-test Fuzz --check
 
@@ -82,4 +86,4 @@ down: ## stop containers (keeps data)
 reset: ## stop containers AND delete the local database volume
 	$(COMPOSE) down -v
 
-ci: lint test slither gas ## run the CI checks locally
+ci: lint test diff-fuzz slither gas ## run the CI checks locally
