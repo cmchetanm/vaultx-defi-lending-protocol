@@ -1,7 +1,7 @@
 """VaultX read API.
 
-M1 scope: service skeleton with liveness, readiness, metrics, request IDs, structured logs and a
-consistent error envelope. Domain endpoints (/api/v1/markets, positions, ...) arrive in M7.
+Liveness, readiness, metrics, request IDs, structured logs, a consistent error envelope, a
+per-IP rate limit, and the /api/v1 read endpoints over the indexer's projections (v1.py).
 """
 
 import logging
@@ -12,12 +12,17 @@ from typing import Any
 
 import structlog
 from fastapi import FastAPI, Request, Response
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import Engine, text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from vaultx_db import make_engine
+
+from .ratelimit import TokenBucketLimiter
+from .settings import ApiSettings
+from .v1 import ApiError, router
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
@@ -46,11 +51,48 @@ def error_body(code: str, message: str, request: Request, details: Any = None) -
     return body
 
 
-def create_app(engine: Engine | None = None) -> FastAPI:
+ERROR_CODES = {
+    400: "BAD_REQUEST",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    429: "RATE_LIMITED",
+}
+
+
+def client_ip(request: Request, trust_forwarded_for: bool) -> str:
+    if trust_forwarded_for:
+        fwd = request.headers.get("X-Forwarded-For", "")
+        if fwd:
+            return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def create_app(engine: Engine | None = None, settings: ApiSettings | None = None) -> FastAPI:
     configure_logging()
     log = structlog.get_logger("vaultx.api")
     app = FastAPI(title="VaultX API", version="0.1.0")
     app.state.engine = engine or make_engine()
+    app.state.settings = settings = settings or ApiSettings()
+    limiter = (
+        TokenBucketLimiter(settings.rate_limit_per_minute)
+        if settings.rate_limit_per_minute > 0
+        else None
+    )
+
+    @app.middleware("http")
+    async def rate_limit(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        # registered first, so it runs inside request_context (request id and logging apply)
+        if limiter is not None and request.url.path.startswith("/api/"):
+            wait = limiter.take(client_ip(request, settings.trust_forwarded_for))
+            if wait > 0:
+                return JSONResponse(
+                    error_body("RATE_LIMITED", "too many requests", request),
+                    status_code=429,
+                    headers={"Retry-After": str(max(1, round(wait)))},
+                )
+        return await call_next(request)
 
     @app.middleware("http")
     async def request_context(
@@ -81,13 +123,19 @@ def create_app(engine: Engine | None = None) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
-        code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+        code = ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
         return JSONResponse(error_body(code, str(exc.detail), request), status_code=exc.status_code)
+
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> JSONResponse:
+        return JSONResponse(error_body(exc.code, exc.message, request), status_code=exc.status)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            error_body("VALIDATION_ERROR", "invalid request", request, exc.errors()),
+            error_body(
+                "VALIDATION_ERROR", "invalid request", request, jsonable_encoder(exc.errors())
+            ),
             status_code=422,
         )
 
@@ -109,6 +157,8 @@ def create_app(engine: Engine | None = None) -> FastAPI:
                 status_code=503,
             )
         return JSONResponse({"status": "ready", "schemaVersion": version})
+
+    app.include_router(router)
 
     @app.get("/metrics")
     def metrics() -> Response:

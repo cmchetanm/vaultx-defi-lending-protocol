@@ -36,6 +36,7 @@ interface ILendingPool is IAccrualHook {
         address indexed debtAsset,
         address collateralAsset,
         uint256 repaid,
+        uint256 debtShares, // burned from the borrower; lets indexers rebuild positions from events alone
         uint256 seized,
         uint256 protocolFee
     );

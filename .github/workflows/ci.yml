@@ -87,15 +87,22 @@ jobs:
       VAULTX_TEST_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {submodules: recursive, persist-credentials: false}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "${{ env.UV_VERSION }}"}
+      # the indexer tests deploy the protocol to their own Anvil
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: {version: "${{ env.FOUNDRY_VERSION }}"}
       - run: uv sync --frozen --all-packages
-      - run: uv run ruff check apps packages
-      - run: uv run ruff format --check apps packages
-      - run: uv run mypy apps/api/src packages/vaultx-db/src
+      - run: uv run ruff check apps packages services
+      - run: uv run ruff format --check apps packages services
+      - run: uv run mypy apps/api/src packages/vaultx-db/src services/indexer/src
       - run: uv run alembic -c packages/vaultx-db/alembic.ini upgrade head
+      - run: uv run alembic -c packages/vaultx-db/alembic.ini check
+      - name: indexer ABIs match the contracts
+        run: make abi && test -z "$(git status --porcelain services/indexer/src/vaultx_indexer/abi)"
       - run: uv run pytest apps/api -q
+      - run: uv run pytest services/indexer -q
       - name: dependency audit (python)
         run: uv export --frozen --all-packages --no-dev --no-hashes --no-emit-workspace -o /tmp/req.txt && uv tool run pip-audit==2.10.1 -r /tmp/req.txt
 
@@ -121,8 +128,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - run: docker build -f apps/api/Dockerfile -t vaultx-api:ci .
+      - run: docker build -f services/indexer/Dockerfile -t vaultx-indexer:ci .
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: {image-ref: "vaultx-api:ci", severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true}
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: "vaultx-indexer:ci", severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true}
 
   secrets:
     runs-on: ubuntu-24.04

@@ -1,0 +1,1080 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "authority",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "closeFactorBps_",
+    "type": "uint16",
+    "internalType": "uint16"
+   },
+   {
+    "name": "liquidationDustUsd_",
+    "type": "uint128",
+    "internalType": "uint128"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "MAX_ASSETS",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "MAX_DUST_USD",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "MAX_FEE_BPS",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "MAX_LIQ_BONUS_BPS",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "authority",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "borrowPaused",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "closeFactorBps",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "getAssetConfig",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple",
+    "internalType": "struct IRiskManager.AssetConfig",
+    "components": [
+     {
+      "name": "listed",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "borrowable",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "collateralEnabled",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "decimals",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "ltvBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqThresholdBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqBonusBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "reserveFactorBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqProtocolFeeBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "interestRateModel",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "supplyCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     },
+     {
+      "name": "borrowCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     },
+     {
+      "name": "collateralCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     }
+    ]
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "isConsumingScheduledOp",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes4",
+    "internalType": "bytes4"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "liquidationDustUsd",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint128",
+    "internalType": "uint128"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "liquidationPaused",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "listAsset",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "p",
+    "type": "tuple",
+    "internalType": "struct IRiskManager.ListingParams",
+    "components": [
+     {
+      "name": "borrowable",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "collateralEnabled",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "ltvBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqThresholdBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqBonusBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "reserveFactorBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqProtocolFeeBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "interestRateModel",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "supplyCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     },
+     {
+      "name": "borrowCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     },
+     {
+      "name": "collateralCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     }
+    ]
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "listedAssets",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address[]",
+    "internalType": "address[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "pause",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "pauseBorrow",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "pauseLiquidations",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "pauseSupply",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "paused",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "pool",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "setAssetFlags",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "borrowable",
+    "type": "bool",
+    "internalType": "bool"
+   },
+   {
+    "name": "collateralEnabled",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setAuthority",
+  "inputs": [
+   {
+    "name": "newAuthority",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setCaps",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "supplyCap",
+    "type": "uint128",
+    "internalType": "uint128"
+   },
+   {
+    "name": "borrowCap",
+    "type": "uint128",
+    "internalType": "uint128"
+   },
+   {
+    "name": "collateralCap",
+    "type": "uint128",
+    "internalType": "uint128"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setCloseFactor",
+  "inputs": [
+   {
+    "name": "closeFactorBps_",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setInterestRateModel",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "irm",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setLiquidationDust",
+  "inputs": [
+   {
+    "name": "dustUsd",
+    "type": "uint128",
+    "internalType": "uint128"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setPool",
+  "inputs": [
+   {
+    "name": "pool_",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setReserveFactor",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "reserveFactorBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "setRiskParams",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "ltvBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   },
+   {
+    "name": "liqThresholdBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   },
+   {
+    "name": "liqBonusBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   },
+   {
+    "name": "liqProtocolFeeBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "supplyPaused",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "unpause",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "unpauseBorrow",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "unpauseLiquidations",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "unpauseSupply",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "event",
+  "name": "AssetFlagsUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "borrowable",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   },
+   {
+    "name": "collateralEnabled",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "AssetListed",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "decimals",
+    "type": "uint8",
+    "indexed": false,
+    "internalType": "uint8"
+   },
+   {
+    "name": "config",
+    "type": "tuple",
+    "indexed": false,
+    "internalType": "struct IRiskManager.AssetConfig",
+    "components": [
+     {
+      "name": "listed",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "borrowable",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "collateralEnabled",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "decimals",
+      "type": "uint8",
+      "internalType": "uint8"
+     },
+     {
+      "name": "ltvBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqThresholdBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqBonusBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "reserveFactorBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "liqProtocolFeeBps",
+      "type": "uint16",
+      "internalType": "uint16"
+     },
+     {
+      "name": "interestRateModel",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "supplyCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     },
+     {
+      "name": "borrowCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     },
+     {
+      "name": "collateralCap",
+      "type": "uint128",
+      "internalType": "uint128"
+     }
+    ]
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "AuthorityUpdated",
+  "inputs": [
+   {
+    "name": "authority",
+    "type": "address",
+    "indexed": false,
+    "internalType": "address"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "BorrowPauseUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "paused",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "CapsUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "supplyCap",
+    "type": "uint128",
+    "indexed": false,
+    "internalType": "uint128"
+   },
+   {
+    "name": "borrowCap",
+    "type": "uint128",
+    "indexed": false,
+    "internalType": "uint128"
+   },
+   {
+    "name": "collateralCap",
+    "type": "uint128",
+    "indexed": false,
+    "internalType": "uint128"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "CloseFactorUpdated",
+  "inputs": [
+   {
+    "name": "closeFactorBps",
+    "type": "uint16",
+    "indexed": false,
+    "internalType": "uint16"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "InterestRateModelUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "interestRateModel",
+    "type": "address",
+    "indexed": false,
+    "internalType": "address"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "LiquidationDustUpdated",
+  "inputs": [
+   {
+    "name": "dustUsd",
+    "type": "uint128",
+    "indexed": false,
+    "internalType": "uint128"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "LiquidationPauseUpdated",
+  "inputs": [
+   {
+    "name": "paused",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "PauseUpdated",
+  "inputs": [
+   {
+    "name": "paused",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "PoolSet",
+  "inputs": [
+   {
+    "name": "pool",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "ReserveFactorUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "reserveFactorBps",
+    "type": "uint16",
+    "indexed": false,
+    "internalType": "uint16"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "RiskParamsUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "ltvBps",
+    "type": "uint16",
+    "indexed": false,
+    "internalType": "uint16"
+   },
+   {
+    "name": "liqThresholdBps",
+    "type": "uint16",
+    "indexed": false,
+    "internalType": "uint16"
+   },
+   {
+    "name": "liqBonusBps",
+    "type": "uint16",
+    "indexed": false,
+    "internalType": "uint16"
+   },
+   {
+    "name": "liqProtocolFeeBps",
+    "type": "uint16",
+    "indexed": false,
+    "internalType": "uint16"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "SupplyPauseUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "paused",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "error",
+  "name": "AccessManagedInvalidAuthority",
+  "inputs": [
+   {
+    "name": "authority",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AccessManagedRequiredDelay",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "delay",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AccessManagedUnauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AssetAlreadyListed",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AssetNotListed",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InvalidCap",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InvalidCloseFactor",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InvalidDecimals",
+  "inputs": [
+   {
+    "name": "decimals",
+    "type": "uint8",
+    "internalType": "uint8"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InvalidDust",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InvalidInterestRateModel",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InvalidRiskParameters",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PoolAlreadySet",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TooManyAssets",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ZeroAddress",
+  "inputs": []
+ }
+]

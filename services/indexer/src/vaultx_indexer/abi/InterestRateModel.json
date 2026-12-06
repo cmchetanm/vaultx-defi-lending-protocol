@@ -1,0 +1,193 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "baseRate_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "slope1_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "slope2_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "optimalUtilization_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "maxRate_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "MAX_BORROW_RATE",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "baseRate",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "borrowRate",
+  "inputs": [
+   {
+    "name": "utilRay",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "rate",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "maxRate",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "optimalUtilization",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "slope1",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "slope2",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "supplyRate",
+  "inputs": [
+   {
+    "name": "utilRay",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "reserveFactorBps",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "utilization",
+  "inputs": [
+   {
+    "name": "cash",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "debt",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "type": "error",
+  "name": "InvalidMaxRate",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InvalidOptimalUtilization",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "UtilizationAboveOne",
+  "inputs": []
+ }
+]

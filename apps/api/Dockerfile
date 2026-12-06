@@ -6,6 +6,8 @@ WORKDIR /srv
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api apps/api
 COPY packages/vaultx-db packages/vaultx-db
+# workspace member manifests must exist for a --frozen sync, even when not installed
+COPY services/indexer/pyproject.toml services/indexer/pyproject.toml
 RUN uv sync --frozen --no-dev --package vaultx-api
 ENV PATH="/opt/venv/bin:$PATH"
 USER app

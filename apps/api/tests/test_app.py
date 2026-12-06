@@ -1,9 +1,9 @@
-import os
-
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from vaultx_api.main import create_app
+
+from .conftest import schema_head
 
 
 @pytest.fixture
@@ -49,9 +49,7 @@ def test_metrics_exposed(offline_client: TestClient) -> None:
     assert "vaultx_api_requests_total" in body
 
 
-@pytest.mark.skipif("VAULTX_TEST_DATABASE_URL" not in os.environ, reason="needs Postgres")
-def test_readyz_ok_against_migrated_db() -> None:
-    engine = create_engine(os.environ["VAULTX_TEST_DATABASE_URL"])
+def test_readyz_ok_against_migrated_db(engine: Engine) -> None:
     r = TestClient(create_app(engine)).get("/readyz")
     assert r.status_code == 200
-    assert r.json() == {"status": "ready", "schemaVersion": "0001"}
+    assert r.json() == {"status": "ready", "schemaVersion": schema_head()}

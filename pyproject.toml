@@ -1,7 +1,7 @@
 # uv workspace for the off-chain Python services (API, indexer, workers, shared DB layer).
 # The research reference model is a separate, independent project on purpose.
 [tool.uv.workspace]
-members = ["apps/api", "packages/vaultx-db"]
+members = ["apps/api", "packages/vaultx-db", "services/indexer"]
 
 [tool.uv]
 package = false

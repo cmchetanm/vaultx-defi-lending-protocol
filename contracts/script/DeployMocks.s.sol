@@ -30,7 +30,7 @@ contract DeployMocks is Script {
         m.wethFeed = new MockAggregatorV3(8, "ETH / USD (mock)", 2000e8, oracleAdmin);
     }
 
-    function run() external returns (Mocks memory m) {
+    function run() external virtual returns (Mocks memory m) {
         address oracleAdmin = vm.envOr("ORACLE_ADMIN", msg.sender);
         vm.startBroadcast();
         m = deployMocks(oracleAdmin);

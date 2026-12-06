@@ -33,5 +33,35 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
 
+  # Indexer and worker against a REMOTE RPC (e.g. Sepolia, M10): `docker compose --profile indexer up`.
+  # Against the local Anvil (bound to 127.0.0.1 on the host), run them on the host instead:
+  # `make indexer` and `make worker`.
+  indexer:
+    profiles: [indexer]
+    build: {context: .., dockerfile: services/indexer/Dockerfile}
+    command: ["run"]
+    environment: &indexer-env
+      VAULTX_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vaultx}:${POSTGRES_PASSWORD:-vaultx}@postgres:5432/${POSTGRES_DB:-vaultx}
+      VAULTX_RPC_URL: ${VAULTX_RPC_URL:-}  # required with this profile; the CLI refuses an empty one
+      VAULTX_DEPLOYMENT_MANIFEST: /deployments/${VAULTX_CHAIN_ID:-11155111}.json
+      VAULTX_CONFIRMATIONS: ${VAULTX_CONFIRMATIONS:-12}
+      VAULTX_METRICS_ADDR: 0.0.0.0
+    volumes: ["../contracts/deployments:/deployments:ro"]
+    ports: ["127.0.0.1:9101:9101"]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  worker:
+    profiles: [indexer]
+    build: {context: .., dockerfile: services/indexer/Dockerfile}
+    command: ["worker"]
+    environment: *indexer-env
+    volumes: ["../contracts/deployments:/deployments:ro"]
+    ports: ["127.0.0.1:9102:9102"]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
 volumes:
   pgdata:

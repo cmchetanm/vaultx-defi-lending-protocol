@@ -258,7 +258,9 @@ contract LendingPool is ILendingPool, AccessManaged, ReentrancyGuardTransient {
         TokenLib.pullExact(debtAsset, a.repay);
         TokenLib.push(collateralAsset, msg.sender, a.liquidatorCollateral);
         if (a.protocolFee != 0) TokenLib.push(collateralAsset, TREASURY, a.protocolFee);
-        emit Liquidation(msg.sender, borrower, debtAsset, collateralAsset, a.repay, a.seize, a.protocolFee);
+        emit Liquidation(
+            msg.sender, borrower, debtAsset, collateralAsset, a.repay, shares, a.seize, a.protocolFee
+        );
         if (!_hasCollateral(borrower) && _hasDebt(borrower)) emit UnbackedDebt(borrower);
         return (a.repay, a.seize);
     }

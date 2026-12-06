@@ -80,7 +80,9 @@ contract LendingPoolLiquidationTest is PoolFixture {
 
         uint256 fee = 20_833_333_333_333_333; // 10% of the 5% bonus portion
         vm.expectEmit(address(pool));
-        emit ILendingPool.Liquidation(liquidator, alice, address(usdc), address(weth), 7500e6, 4.375e18, fee);
+        emit ILendingPool.Liquidation(
+            liquidator, alice, address(usdc), address(weth), 7500e6, 7500e6, 4.375e18, fee
+        );
         (uint256 repaid, uint256 seized) =
             _liquidate(liquidator, address(usdc), address(weth), type(uint256).max);
 

@@ -7,7 +7,7 @@ Gas regressions are gated in CI by `forge snapshot --check` (`contracts/.gas-sna
 
 | Contract | Runtime size (B) | Margin to 24,576 B (EIP-170) |
 |---|---|---|
-| LendingPool | 14,769 | 9,807 |
+| LendingPool | 14,778 | 9,798 |
 | VaultXGovernor | 10,499 | 14,077 |
 | RiskManager | 8,952 | 15,624 |
 | OracleAdapter | 3,600 | 20,976 |
@@ -31,6 +31,9 @@ Max values include first-touch market initialisation and cold storage.
 | sweepReserves | 36,080 | 108,726 | 146,784 |
 | coverBadDebt | 36,359 | 85,552 | 139,672 |
 | accrue | 37,336 | 94,937 | 103,962 |
+
+M7 note: the `Liquidation` event gained a `debtShares` word (F-019). Measured from the `.gas-snapshot` diff,
+every liquidation path costs 283 gas more (one extra 32-byte log data word); the table above predates it.
 
 Minimums are early reverts. Health checks loop over at most 8 listed assets and price only those an account
 uses, so the worst case grows linearly with the number of assets an account touches (T13).

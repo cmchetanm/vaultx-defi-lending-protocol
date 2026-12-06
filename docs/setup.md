@@ -21,16 +21,23 @@ cp .env.example .env            # optional; the defaults work locally
 make bootstrap                  # submodules, uv envs, npm ci
 make build
 make up                         # Postgres on 127.0.0.1:5433, migrations, API on 127.0.0.1:8000
-make test                       # model, contracts, API (uses the compose DB), web
+make test                       # model, contracts, API, indexer (own Anvil + compose DB), web
 ```
 
 ## Local chain
 
 ```bash
 make anvil                      # terminal 1: deterministic chain (id 31337, default test mnemonic)
-make deploy-local               # terminal 2: mock USDC/WBTC/WETH and price feeds
-cat contracts/deployments/31337-mocks.json
+make deploy-local               # terminal 2: mocks, governance, oracle, treasury, pool, listed markets
+cat contracts/deployments/31337.json
+make indexer                    # terminal 3: index the deployment into Postgres (metrics on :9101)
+make worker                     # terminal 4 (optional): runs backfill / reconcile jobs
+curl -s localhost:8000/api/v1/markets
 ```
+The indexer and worker run on the host because Anvil listens on 127.0.0.1 only (binding it publicly would
+expose the unlocked test accounts). Against a remote RPC they also run in Compose:
+`VAULTX_RPC_URL=... docker compose -f infra/docker-compose.yml --profile indexer up -d`.
+API reference: `docs/api.md`. Reorgs and drift: `docs/runbooks/reorg.md`.
 Deployments are deterministic. A fresh Anvil always yields the same addresses, e.g. USDC
 `0x5FbDB2315678afecb367f032d93F642f64180aa3`. No private key is stored in the repository: the script uses
 `--unlocked --sender <anvil account #0>`.
@@ -40,7 +47,8 @@ Deployments are deterministic. A fresh Anvil always yields the same addresses, e
 ```bash
 make down       # stop containers, keep data
 make reset      # stop containers and delete the local database volume
-# restart Anvil to reset chain state
+# restart Anvil to reset chain state. A new Anvil has different block hashes for the same chain id:
+# the indexer stops with a deep-reorg error until the indexed data is reset (make reset && make up).
 ```
 
 ## Checks

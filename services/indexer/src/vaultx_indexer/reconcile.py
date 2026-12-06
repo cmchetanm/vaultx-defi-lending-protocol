@@ -1,0 +1,92 @@
+"""Reconciliation: compare the indexed projections with the contract's own view at one block.
+
+For every indexed (user, asset) the pool's `getPosition` at the checkpoint block must equal the
+`positions` row, and per-market sums of positions must equal `getMarket` totals. Any difference
+is drift (a missed event, a bug, manual tampering): it is recorded in `reconciliation_runs`,
+exported as a metric, and can be repaired with a backfill job.
+"""
+
+from typing import Any
+
+import structlog
+from prometheus_client import Gauge
+from sqlalchemy import func, select
+from vaultx_db.models import IndexerCheckpoint, Position, ReconciliationRun
+
+from .indexer import CHECKPOINT, Indexer
+
+log = structlog.get_logger("vaultx.reconcile")
+DRIFT = Gauge("vaultx_reconcile_mismatches", "Mismatches in the last reconciliation", ["chain_id"])
+MAX_DETAILS = 100
+
+
+def reconcile(ix: Indexer) -> ReconciliationRun:
+    with ix.sessions.begin() as s:
+        block = s.execute(
+            select(IndexerCheckpoint.last_block).where(
+                IndexerCheckpoint.chain_id == ix.cid, IndexerCheckpoint.name == CHECKPOINT
+            )
+        ).scalar_one()
+        rows = s.execute(select(Position).where(Position.chain_id == ix.cid)).scalars().all()
+        details: list[dict[str, Any]] = []
+        mismatches = 0
+        for p in rows:
+            onchain = ix.chain.position(ix.dep.lending_pool, p.user_address, p.asset, block)
+            indexed = (int(p.supply_shares), int(p.debt_shares), int(p.collateral))
+            if onchain != indexed:
+                mismatches += 1
+                if len(details) < MAX_DETAILS:
+                    details.append(_diff("position", p.user_address, p.asset, indexed, onchain))
+
+        sums = s.execute(
+            select(
+                Position.asset,
+                func.sum(Position.supply_shares),
+                func.sum(Position.debt_shares),
+                func.sum(Position.collateral),
+            )
+            .where(Position.chain_id == ix.cid)
+            .group_by(Position.asset)
+        ).all()
+        for asset, sup, debt, coll in sums:
+            m = ix.chain.preview_market(ix.dep.lending_pool, asset, block)
+            onchain_totals = (m[0], m[2], m[6])
+            indexed_totals = (int(sup), int(debt), int(coll))
+            if onchain_totals != indexed_totals:
+                mismatches += 1
+                if len(details) < MAX_DETAILS:
+                    details.append(_diff("market", None, asset, indexed_totals, onchain_totals))
+
+        run = ReconciliationRun(
+            chain_id=ix.cid,
+            block_number=block,
+            checked=len(rows) + len(sums),
+            mismatches=mismatches,
+            ok=mismatches == 0,
+            details=details,
+        )
+        s.add(run)
+        s.flush()
+    DRIFT.labels(ix.cid).set(mismatches)
+    (log.info if run.ok else log.error)("reconciled", block=block, mismatches=mismatches)
+    return run
+
+
+def _diff(
+    kind: str, user: str | None, asset: str, indexed: tuple[int, ...], onchain: tuple[int, ...]
+) -> dict[str, Any]:
+    fields = (
+        ("supplyShares", "debtShares", "collateral")
+        if kind == "position"
+        else ("totalSupplyShares", "totalDebtShares", "totalCollateral")
+    )
+    return {
+        "kind": kind,
+        "user": user,
+        "asset": asset,
+        "fields": {
+            f: {"indexed": str(i), "onchain": str(o)}
+            for f, i, o in zip(fields, indexed, onchain, strict=True)
+            if i != o
+        },
+    }

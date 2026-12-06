@@ -11,8 +11,8 @@ RPC_URL ?= http://127.0.0.1:$(ANVIL_PORT)
 ANVIL_SENDER ?= 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: help bootstrap build test test-contracts test-model test-api test-web lint fmt slither gas gas-update \
-        vectors diff-fuzz anvil deploy-local up down reset ci
+.PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-web lint fmt slither gas gas-update \
+        vectors abi diff-fuzz anvil deploy-local up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -27,7 +27,7 @@ build: ## compile contracts and build the web app
 	cd contracts && forge build --sizes
 	cd apps/web && npm run build
 
-test: test-model test-contracts test-api test-web ## run every test suite
+test: test-model test-contracts test-api test-indexer test-web ## run every test suite
 
 test-contracts: ## Foundry unit/fuzz/invariant tests
 	cd contracts && forge test
@@ -39,19 +39,37 @@ test-api: ## API tests (DB test runs when the compose DB is up)
 	VAULTX_TEST_DATABASE_URL=$${VAULTX_TEST_DATABASE_URL:-postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx} \
 	  uv run pytest apps/api -q
 
+test-indexer: ## indexer + end-to-end API tests (starts its own Anvil; needs the compose DB: make up)
+	VAULTX_TEST_DATABASE_URL=$${VAULTX_TEST_DATABASE_URL:-postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx} \
+	  uv run pytest services/indexer -q
+
+indexer: ## run the indexer against the local Anvil deployment (make anvil, make deploy-local)
+	VAULTX_DEPLOYMENT_MANIFEST=contracts/deployments/31337.json uv run vaultx-indexer run
+
+worker: ## run the job worker (backfill / reconcile jobs) against the local deployment
+	VAULTX_DEPLOYMENT_MANIFEST=contracts/deployments/31337.json uv run vaultx-indexer worker
+
 test-web: ## web unit tests
 	cd apps/web && npm test
 
 lint: ## all linters and format checks
 	cd contracts && forge fmt --check && forge lint --deny warnings
 	cd research/reference-model && uv run ruff check .
-	uv run ruff check apps packages && uv run ruff format --check apps packages
-	uv run mypy apps/api/src packages/vaultx-db/src
+	uv run ruff check apps packages services && uv run ruff format --check apps packages services
+	uv run mypy apps/api/src packages/vaultx-db/src services/indexer/src
 	cd apps/web && npm run lint && npm run typecheck
 
 fmt: ## auto-format Solidity and Python
 	cd contracts && forge fmt
-	uv run ruff format apps packages
+	uv run ruff format apps packages services
+
+ABI_DIR := services/indexer/src/vaultx_indexer/abi
+ABI_CONTRACTS := LendingPool RiskManager OracleAdapter InterestRateModel ProtocolTreasury MockERC20 MockWETH MockAggregatorV3
+
+abi: ## export contract ABIs for the indexer and tests (checked for drift in CI)
+	@for c in $(ABI_CONTRACTS); do \
+	  (cd contracts && forge inspect $$c abi --json) | python3 -m json.tool --indent 1 > $(ABI_DIR)/$$c.json || exit 1; \
+	done; echo "ABIs written to $(ABI_DIR)"
 
 diff-fuzz: ## live differential fuzzing: Solidity libraries vs the Python model through ffi
 	cd research/reference-model && uv sync --frozen --quiet
@@ -73,8 +91,8 @@ vectors: ## regenerate reference vectors and worked examples
 anvil: ## start a deterministic local chain (chain id 31337, default test mnemonic)
 	anvil --port $(ANVIL_PORT) --chain-id 31337
 
-deploy-local: ## deploy mock assets + feeds to the local Anvil
-	cd contracts && forge script script/DeployMocks.s.sol --rpc-url $(RPC_URL) --broadcast \
+deploy-local: ## deploy the full protocol (mocks, governance, pool) to the local Anvil
+	cd contracts && forge script script/Deploy.s.sol --rpc-url $(RPC_URL) --broadcast \
 	  --unlocked --sender $(ANVIL_SENDER)
 
 up: ## start Postgres, run migrations, start the API

@@ -1,0 +1,27 @@
+[project]
+name = "vaultx-indexer"
+version = "0.1.0"
+description = "VaultX reorg-aware event indexer, reconciler and job worker"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "vaultx-db",
+  "web3==7.16.0",
+  "structlog==26.1.0",
+  "prometheus-client==0.26.0",
+]
+
+[project.scripts]
+vaultx-indexer = "vaultx_indexer.cli:main"
+
+[tool.uv.sources]
+vaultx-db = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vaultx_indexer"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/vaultx_indexer/abi" = "vaultx_indexer/abi"

@@ -16,7 +16,8 @@ repayment, utilization-based interest, oracle-validated health checks and permis
 | M4 Collateral, borrow, repay, health | implemented and tested locally: 60 health vectors, differential replay against the reference model (`test/integration/ScenarioReplay.t.sol`) |
 | M5 Liquidation and treasury | implemented and tested locally: 80 liquidation vectors, 400-step replay including liquidations, reserve sweeps and bad-debt cover |
 | M6 Fuzz, invariants, adversarial, security | implemented and run locally: stateful invariants (up to 262,144 random calls), 26 adversarial tests, live differential fuzzing against the Python model (`make diff-fuzz`); Slither clean; gas and size report in `docs/security/gas-and-size.md` |
-| M7–M10 | not started |
+| M7 Indexer, worker, API | implemented and tested locally: reorg-aware indexer (rollback and replay, duplicate and missed logs, crash and restart), reconciliation against contract views, Postgres job worker, 8 read endpoints; end-to-end test compares API health with `accountHealth` on Anvil. Docs: `docs/api.md`, ADR-0011, `docs/runbooks/reorg.md` |
+| M8–M10 | not started |
 
 Implemented, tested, deployed, verified and audited are tracked separately. Nothing has been deployed,
 verified or audited yet.
@@ -35,7 +36,8 @@ verified or audited yet.
 | `docs/setup.md` | setup, local reset, deployment commands |
 | `docs/security/findings.md` | security findings register |
 | `contracts/` | Foundry project: mocks, tests, scripts |
-| `apps/api/`, `packages/vaultx-db/` | FastAPI service and shared DB layer (Alembic) |
+| `apps/api/`, `packages/vaultx-db/` | FastAPI read API (`docs/api.md`) and shared DB layer (Alembic) |
+| `services/indexer/` | Reorg-aware indexer, reconciler and job worker (ADR-0011) |
 | `apps/web/` | React + TypeScript (Vite) app |
 | `infra/` | Docker Compose |
 | `research/reference-model/` | independent Python reference model, tests and vector generators |
