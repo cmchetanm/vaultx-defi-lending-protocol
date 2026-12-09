@@ -19,6 +19,8 @@ on (balances, health before a transaction) should be read from the contracts. Ba
   given (null on the last page). Order is newest first. A malformed cursor is a 400.
 - **Errors.** `{"error": {"code", "message", "requestId", "details"?}}` with codes `VALIDATION_ERROR` (422),
   `INVALID_CURSOR` (400), `NOT_FOUND` (404), `RATE_LIMITED` (429, with `Retry-After`), `NOT_INDEXED` (503).
+- **CORS.** Off by default (same-origin, e.g. behind the web app's proxy). `VAULTX_API_CORS_ORIGINS` lists
+  explicit origins allowed to read cross-origin; GET only, no credentials.
 - **Rate limit.** `VAULTX_API_RATE_LIMIT_PER_MINUTE` (120) per client IP on `/api/*`. Probes and metrics are not
   limited. `X-Forwarded-For` is used only with `VAULTX_API_TRUST_FORWARDED_FOR=true` (behind your own proxy).
 

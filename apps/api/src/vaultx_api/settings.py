@@ -14,5 +14,7 @@ class ApiSettings(BaseSettings):
     stale_seconds: int = 60
     # per-client-IP request budget for /api/v1 (token bucket); 0 disables
     rate_limit_per_minute: int = 120
+    # browser origins allowed to read cross-origin (comma-separated); empty = same-origin only
+    cors_origins: str = ""
     # trust the first X-Forwarded-For hop for the client IP (only behind a proxy you control)
     trust_forwarded_for: bool = False

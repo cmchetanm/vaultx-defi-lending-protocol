@@ -38,6 +38,20 @@ The indexer and worker run on the host because Anvil listens on 127.0.0.1 only (
 expose the unlocked test accounts). Against a remote RPC they also run in Compose:
 `VAULTX_RPC_URL=... docker compose -f infra/docker-compose.yml --profile indexer up -d`.
 API reference: `docs/api.md`. Reorgs and drift: `docs/runbooks/reorg.md`.
+
+## Web app
+
+```bash
+make web                        # http://localhost:5173 against the local deployment; /api is proxied to :8000
+```
+Use a browser wallet (e.g. MetaMask) on network `http://127.0.0.1:8545`, chain id 31337, with an Anvil test
+account. The "Get test …" buttons mint mock tokens. After `make deploy-local`, restart `make web`: the
+deployment manifest is compiled in (ADR-0012).
+
+`make test-e2e` runs the browser journey (supply, collateral, borrow, repay, liquidation, oracle outage, API
+down) against its own Anvil on port 8546. It uses Playwright's Chromium when installed
+(`npx playwright install chromium`), else the pinned Playwright Docker image (for example on Ubuntu 20.04, which
+Playwright no longer supports).
 Deployments are deterministic. A fresh Anvil always yields the same addresses, e.g. USDC
 `0x5FbDB2315678afecb367f032d93F642f64180aa3`. No private key is stored in the repository: the script uses
 `--unlocked --sender <anvil account #0>`.

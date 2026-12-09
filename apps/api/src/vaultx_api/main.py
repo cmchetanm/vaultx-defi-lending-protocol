@@ -14,6 +14,7 @@ import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import Engine, text
@@ -78,6 +79,17 @@ def create_app(engine: Engine | None = None, settings: ApiSettings | None = None
         if settings.rate_limit_per_minute > 0
         else None
     )
+
+    origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+    if origins:
+        # read-only API: GET only, no credentials, explicit origins (never "*")
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_methods=["GET"],
+            allow_credentials=False,
+            expose_headers=[REQUEST_ID_HEADER, "Retry-After"],
+        )
 
     @app.middleware("http")
     async def rate_limit(

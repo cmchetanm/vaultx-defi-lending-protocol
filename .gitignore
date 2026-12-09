@@ -22,3 +22,8 @@ dist/
 contracts/deployments/31337*.json
 *.tsbuildinfo
 contracts/deployments/test-*.json
+
+# Playwright output
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/e2e/.run/

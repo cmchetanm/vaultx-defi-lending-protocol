@@ -12,15 +12,22 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:abi": "node scripts/gen-abi.mjs",
+    "e2e": "./e2e/run.sh"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.108.7",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "viem": "2.58.13",
+    "wagmi": "3.7.12"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

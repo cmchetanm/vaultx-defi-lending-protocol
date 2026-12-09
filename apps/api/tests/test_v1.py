@@ -236,3 +236,19 @@ def test_seed_is_reusable(empty_db: Engine):
         seed(s, indexed_at=at)
     meta = make_client(empty_db).get("/api/v1/markets").json()["meta"]
     assert datetime.fromisoformat(meta["indexedAt"]) == at and meta["stale"] is True
+
+
+def test_cors_is_off_by_default_and_exact_when_configured(db: Engine):
+    origin = {"Origin": "https://app.example"}
+    r = make_client(db).get("/api/v1/markets", headers=origin)
+    assert "access-control-allow-origin" not in r.headers
+    client = make_client(db, cors_origins="https://app.example, http://localhost:5173")
+    r = client.get("/api/v1/markets", headers=origin)
+    assert r.headers["access-control-allow-origin"] == "https://app.example"
+    r = client.get("/api/v1/markets", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in r.headers
+    pre = client.options(
+        "/api/v1/markets",
+        headers={**origin, "Access-Control-Request-Method": "POST"},
+    )
+    assert pre.status_code == 400, "only GET is allowed cross-origin"

@@ -11,7 +11,7 @@ RPC_URL ?= http://127.0.0.1:$(ANVIL_PORT)
 ANVIL_SENDER ?= 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-web lint fmt slither gas gas-update \
+.PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e web test-web lint fmt slither gas gas-update \
         vectors abi diff-fuzz anvil deploy-local up down reset ci
 
 help: ## show targets
@@ -49,6 +49,12 @@ indexer: ## run the indexer against the local Anvil deployment (make anvil, make
 worker: ## run the job worker (backfill / reconcile jobs) against the local deployment
 	VAULTX_DEPLOYMENT_MANIFEST=contracts/deployments/31337.json uv run vaultx-indexer worker
 
+test-e2e: ## browser end-to-end journey (own Anvil + deployment; Playwright native or in its pinned Docker image)
+	cd apps/web && ./e2e/run.sh
+
+web: ## run the web app against the local deployment (make anvil, make deploy-local; API via make up)
+	cd apps/web && npm run dev
+
 test-web: ## web unit tests
 	cd apps/web && npm test
 
@@ -70,6 +76,7 @@ abi: ## export contract ABIs for the indexer and tests (checked for drift in CI)
 	@for c in $(ABI_CONTRACTS); do \
 	  (cd contracts && forge inspect $$c abi --json) | python3 -m json.tool --indent 1 > $(ABI_DIR)/$$c.json || exit 1; \
 	done; echo "ABIs written to $(ABI_DIR)"
+	cd apps/web && npm run --silent gen:abi
 
 diff-fuzz: ## live differential fuzzing: Solidity libraries vs the Python model through ffi
 	cd research/reference-model && uv sync --frozen --quiet
@@ -104,4 +111,4 @@ down: ## stop containers (keeps data)
 reset: ## stop containers AND delete the local database volume
 	$(COMPOSE) down -v
 
-ci: lint test diff-fuzz slither gas ## run the CI checks locally
+ci: lint test test-e2e diff-fuzz slither gas ## run the CI checks locally
