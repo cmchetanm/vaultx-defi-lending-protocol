@@ -26,6 +26,8 @@ class IndexerSettings(BaseSettings):
     metrics_port: int = 9101  # the worker serves on metrics_port + 1
     metrics_addr: str = "127.0.0.1"  # 0.0.0.0 inside a container (see infra/docker-compose.yml)
     worker_id: str = "worker-1"
+    # the worker enqueues a reconciliation this often (seconds); 0 = only when enqueued by hand
+    reconcile_interval_s: float = 0.0
 
 
 @dataclass(frozen=True)

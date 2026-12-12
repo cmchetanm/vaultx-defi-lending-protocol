@@ -13,7 +13,7 @@ from typing import Any
 
 import structlog
 from prometheus_client import Counter
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from vaultx_db.models import Job
 
 from .indexer import Indexer
@@ -56,6 +56,29 @@ def enqueue(ix: Indexer, kind: str, payload: dict[str, Any], max_attempts: int =
         s.add(job)
         s.flush()
         return job.id
+
+
+def schedule_reconcile(ix: Indexer, interval_s: float) -> int | None:
+    """Enqueue a reconciliation if none is pending and the newest one is older than `interval_s`.
+
+    State lives in the jobs table, so restarts and several workers do not multiply the schedule
+    (two workers racing may both enqueue once; reconciliation is read-only, so that is harmless).
+    """
+    if interval_s <= 0:
+        return None
+    with ix.sessions() as s:
+        pending = s.execute(
+            select(func.count())
+            .select_from(Job)
+            .where(Job.kind == "reconcile", Job.status.in_(("queued", "running")))
+        ).scalar_one()
+        newest = s.execute(
+            select(func.max(Job.created_at)).where(Job.kind == "reconcile")
+        ).scalar_one()
+    recent = newest is not None and datetime.now(UTC) - newest < timedelta(seconds=interval_s)
+    if pending or recent:
+        return None
+    return enqueue(ix, "reconcile", {"scheduled": True})
 
 
 def run_one(ix: Indexer, worker_id: str | None = None) -> Job | None:

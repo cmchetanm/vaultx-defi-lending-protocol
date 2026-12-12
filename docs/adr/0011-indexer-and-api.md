@@ -31,7 +31,9 @@ stays the source of truth; the indexer must be able to prove or repair what it s
    can tell the difference.
 7. **Reconciliation.** `reconcile` compares every indexed position with `getPosition`, and market totals with
    `previewMarket`, at the checkpoint block. It records a `reconciliation_runs` row and a drift gauge. It
-   detects, it does not repair; repair is a `backfill` job (idempotent, never moves the checkpoint).
+   detects, it does not repair; repair is a `backfill` job (idempotent, never moves the checkpoint). After its
+   reads it checks the checkpoint block is still canonical; if a reorg overtook it, nothing is recorded and the
+   job is retried (F-028). The worker can schedule it (`VAULTX_RECONCILE_INTERVAL_S`; Compose default 600 s).
 8. **Jobs in Postgres.** `jobs` claimed with `FOR UPDATE SKIP LOCKED`; failures retry with exponential backoff
    (`min(300 s, 2^attempts)`) up to `max_attempts`, then `failed`. No Redis or broker for this scale.
 9. **Market snapshots** (`previewMarket`, oracle price, IRM utilization and rates) are taken at a batch tip

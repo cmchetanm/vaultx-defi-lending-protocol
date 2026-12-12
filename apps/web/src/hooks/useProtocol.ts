@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Address } from "viem";
-import { useBlockNumber, useConfig } from "wagmi";
-import { readContract } from "wagmi/actions";
+import { useConfig } from "wagmi";
+import { getBlockNumber, readContract } from "wagmi/actions";
 import type { Deployment } from "../env";
 import { erc20Abi, interestRateModelAbi, lendingPoolAbi, oracleAdapterAbi, riskManagerAbi } from "../lib/abi";
 import type { AccountHealth, AssetPosition } from "../lib/health";
@@ -179,25 +179,44 @@ export function need<T>(value: T | undefined | null, what: string): T {
   return value;
 }
 
-/** Re-reads on every new block (a new block number is a new query key). */
+/**
+ * The chain head, polled. Unlike a block watcher, a failing RPC surfaces as `isError` (RPC outage banner, and
+ * pages report the error instead of waiting forever); the last good block stays in `data`.
+ */
+export function useChainHead() {
+  const config = useConfig();
+  return useQuery({
+    queryKey: ["chain-head"],
+    queryFn: () => getBlockNumber(config, { cacheTime: 0 }),
+    refetchInterval: 2_000,
+    retry: 1,
+    retryDelay: 500,
+  });
+}
+
+/** Re-reads on every new block (a new block number is a new query key). `rpcDown`: the head poll is failing. */
 export function useProtocol(d: Deployment) {
   const config = useConfig();
-  const { data: block } = useBlockNumber({ watch: true });
-  return useQuery({
+  const head = useChainHead();
+  const block = head.data;
+  const q = useQuery({
     queryKey: ["protocol", d.lendingPool, block?.toString()],
     queryFn: () => loadProtocol(config, d, need(block, "block")),
     enabled: block !== undefined,
     placeholderData: (prev) => prev,
   });
+  return { ...q, rpcDown: head.isError };
 }
 
 export function useAccountState(d: Deployment, user: Address | undefined) {
   const config = useConfig();
-  const { data: block } = useBlockNumber({ watch: true });
-  return useQuery({
+  const head = useChainHead();
+  const block = head.data;
+  const q = useQuery({
     queryKey: ["account", d.lendingPool, user, block?.toString()],
     queryFn: () => loadAccount(config, d, need(user, "user"), need(block, "block")),
     enabled: block !== undefined && user !== undefined,
     placeholderData: (prev) => (prev?.user === user ? prev : undefined),
   });
+  return { ...q, rpcDown: head.isError };
 }

@@ -14,7 +14,7 @@ export function MarketsPage() {
   const account = useAccountState(deployment, conn.address);
   const [selected, setSelected] = useState<{ token: string; kind: Kind } | null>(null);
 
-  if (protocol.isError) return <Notice tone="error">Could not read the protocol from the chain RPC. Check that the node is reachable.</Notice>;
+  if (protocol.isError || (protocol.rpcDown && !protocol.data)) return <Notice tone="error">Could not read the protocol from the chain RPC. Check that the node is reachable.</Notice>;
   if (!protocol.data) return <p className="muted">Reading markets from the chain…</p>;
   const p = protocol.data;
   const market = selected ? p.markets.find((m) => m.token === selected.token) : undefined;

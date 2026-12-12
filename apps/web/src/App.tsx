@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { WagmiProvider } from "wagmi";
+import { Notice } from "./components/common";
 import { ChainGuard, Header, ROUTES, type Route } from "./components/Header";
+import { useChainHead } from "./hooks/useProtocol";
 import { Ctx } from "./context";
 import { deployment as builtIn, type Deployment } from "./env";
 import { ActivityPage } from "./pages/Activity";
@@ -69,6 +71,20 @@ export function App({ deployment = builtIn }: { deployment?: Deployment | null }
   );
 }
 
+/** Shown while the chain RPC fails: what is on screen is from the last block read. */
+function RpcStatus() {
+  const head = useChainHead();
+  if (!head.isError) return null;
+  return (
+    <Notice tone="error">
+      The chain RPC is not responding.{" "}
+      {head.data !== undefined
+        ? `Values shown are from block ${head.data.toString()} and may be out of date; transactions are not possible until it recovers.`
+        : "On-chain data cannot be read right now."}
+    </Notice>
+  );
+}
+
 function Shell() {
   const route = useRoute();
   return (
@@ -76,6 +92,7 @@ function Shell() {
       <TestnetBanner />
       <Header route={route} />
       <main>
+        <RpcStatus />
         <ChainGuard />
         {route === "markets" ? <MarketsPage /> : null}
         {route === "position" ? <PositionPage /> : null}

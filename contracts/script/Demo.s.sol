@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.28;
+
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Script, console2} from "forge-std/Script.sol";
+import {LendingPool} from "src/LendingPool.sol";
+import {RiskManager} from "src/RiskManager.sol";
+import {MockAggregatorV3} from "src/mocks/MockAggregatorV3.sol";
+
+interface IMintable {
+    function mint(address to, uint256 amount) external;
+}
+
+/// @notice The recorded demo, in phases, against an existing deployment manifest (deployments/<chainId>.json or
+///         DEPLOYMENT_FILE). Three actors and the oracle admin act with their own keys:
+///           PHASE=open       supplier supplies 20,000 USDC; borrower deposits 5 WETH and borrows 7,000 USDC;
+///                            the liquidator mints USDC for later
+///           PHASE=crash      the oracle admin pushes fresh prices with WETH at CRASH_PRICE_USD (default 1,700):
+///                            the borrower's health factor falls below 1
+///           PHASE=liquidate  the liquidator repays the largest amount the close factor allows and seizes WETH
+///           PHASE=restore    fresh prices with WETH back at 2,000
+///         Time between phases (interest accrual) is the caller's business: `make demo-local` warps Anvil.
+/// @dev Keys: SUPPLIER_KEY, BORROWER_KEY, LIQUIDATOR_KEY, ORACLE_KEY from the environment. Only on the local chain
+///      (31337), and only when they are unset, they are derived from Anvil's published development mnemonic
+///      (accounts 0, 2, 3, 4: the same accounts as the web E2E scenario). No key is stored in this repository.
+///      Mock tokens and feeds only: this script mints test tokens and moves mock prices.
+contract Demo is Script {
+    /// Anvil's default, publicly documented test mnemonic. It protects nothing and is only used on chain 31337.
+    string internal constant ANVIL_MNEMONIC = "test test test test test test test test test test test junk";
+
+    struct Deployment {
+        LendingPool pool;
+        RiskManager risk;
+        address usdc;
+        address weth;
+        address wbtc;
+        MockAggregatorV3 usdcFeed;
+        MockAggregatorV3 wethFeed;
+        MockAggregatorV3 wbtcFeed;
+    }
+
+    struct Keys {
+        uint256 supplier;
+        uint256 borrower;
+        uint256 liquidator;
+        uint256 oracle;
+    }
+
+    uint256 internal constant SUPPLY_USDC = 20_000e6;
+    uint256 internal constant COLLATERAL_WETH = 5e18;
+    uint256 internal constant BORROW_USDC = 7000e6;
+    uint256 internal constant LIQUIDATOR_USDC = 10_000e6;
+
+    error UnknownPhase(string phase);
+    error NotLiquidatable(uint256 healthFactor);
+    error MissingKey(string name);
+
+    function run() external {
+        runPhase(vm.envString("PHASE"), loadDeployment(), loadKeys());
+    }
+
+    function runPhase(string memory phase, Deployment memory d, Keys memory k) public {
+        bytes32 p = keccak256(bytes(phase));
+        if (p == keccak256("open")) open(d, k);
+        else if (p == keccak256("crash")) setPrices(d, k, vm.envOr("CRASH_PRICE_USD", uint256(1700)));
+        else if (p == keccak256("liquidate")) liquidate(d, k);
+        else if (p == keccak256("restore")) setPrices(d, k, 2000);
+        else revert UnknownPhase(phase);
+        report(d, vm.addr(k.borrower));
+    }
+
+    function open(Deployment memory d, Keys memory k) public {
+        address supplier = vm.addr(k.supplier);
+        address borrower = vm.addr(k.borrower);
+
+        vm.startBroadcast(k.supplier);
+        IMintable(d.usdc).mint(supplier, SUPPLY_USDC);
+        IERC20(d.usdc).approve(address(d.pool), SUPPLY_USDC);
+        d.pool.supply(d.usdc, SUPPLY_USDC);
+        vm.stopBroadcast();
+
+        vm.startBroadcast(k.borrower);
+        IMintable(d.weth).mint(borrower, COLLATERAL_WETH);
+        IERC20(d.weth).approve(address(d.pool), COLLATERAL_WETH);
+        d.pool.depositCollateral(d.weth, COLLATERAL_WETH, borrower);
+        d.pool.borrow(d.usdc, BORROW_USDC); // limit: 5 x $2,000 x 75% = $7,500
+        vm.stopBroadcast();
+
+        vm.startBroadcast(k.liquidator);
+        IMintable(d.usdc).mint(vm.addr(k.liquidator), LIQUIDATOR_USDC);
+        vm.stopBroadcast();
+    }
+
+    /// Pushes a fresh round to every feed (feeds go stale after their heartbeat, e.g. after a time warp), with WETH
+    /// at `wethUsd`.
+    function setPrices(Deployment memory d, Keys memory k, uint256 wethUsd) public {
+        (, int256 wbtc,,,) = d.wbtcFeed.latestRoundData();
+        vm.startBroadcast(k.oracle);
+        d.usdcFeed.setPrice(1e8);
+        d.wbtcFeed.setPrice(wbtc);
+        d.wethFeed.setPrice(int256(wethUsd * 1e8));
+        vm.stopBroadcast();
+    }
+
+    function liquidate(Deployment memory d, Keys memory k) public {
+        address borrower = vm.addr(k.borrower);
+        uint256 hf = d.pool.healthFactor(borrower);
+        if (hf >= 1e18) revert NotLiquidatable(hf);
+        // debt only grows, so the close-factor cap when the transaction executes is at least this amount
+        uint256 repay = d.pool.debtBalanceOf(borrower, d.usdc) * d.risk.closeFactorBps() / 10_000;
+        vm.startBroadcast(k.liquidator);
+        IERC20(d.usdc).approve(address(d.pool), repay);
+        d.pool.liquidate(borrower, d.usdc, d.weth, repay);
+        vm.stopBroadcast();
+    }
+
+    function report(Deployment memory d, address borrower) public view {
+        uint256 hf = d.pool.healthFactor(borrower);
+        console2.log("borrower", borrower);
+        console2.log("  debt (USDC, 6 decimals)", d.pool.debtBalanceOf(borrower, d.usdc));
+        if (hf == type(uint256).max) console2.log("  health factor: no debt");
+        else console2.log("  health factor (1e18 = 1.0)", hf);
+    }
+
+    function loadDeployment() public view returns (Deployment memory d) {
+        string memory file = vm.envOr("DEPLOYMENT_FILE", string.concat(vm.toString(block.chainid), ".json"));
+        string memory json = vm.readFile(string.concat(vm.projectRoot(), "/deployments/", file));
+        d.pool = LendingPool(vm.parseJsonAddress(json, ".lendingPool"));
+        d.risk = RiskManager(vm.parseJsonAddress(json, ".riskManager"));
+        d.usdc = vm.parseJsonAddress(json, ".assets.USDC.token");
+        d.weth = vm.parseJsonAddress(json, ".assets.WETH.token");
+        d.wbtc = vm.parseJsonAddress(json, ".assets.WBTC.token");
+        d.usdcFeed = MockAggregatorV3(vm.parseJsonAddress(json, ".assets.USDC.feed"));
+        d.wethFeed = MockAggregatorV3(vm.parseJsonAddress(json, ".assets.WETH.feed"));
+        d.wbtcFeed = MockAggregatorV3(vm.parseJsonAddress(json, ".assets.WBTC.feed"));
+    }
+
+    function loadKeys() public view returns (Keys memory k) {
+        k.oracle = _key("ORACLE_KEY", 0);
+        k.supplier = _key("SUPPLIER_KEY", 2);
+        k.borrower = _key("BORROWER_KEY", 3);
+        k.liquidator = _key("LIQUIDATOR_KEY", 4);
+    }
+
+    function _key(string memory name, uint32 anvilIndex) internal view returns (uint256) {
+        uint256 key = vm.envOr(name, uint256(0));
+        if (key != 0) return key;
+        if (block.chainid != 31_337) revert MissingKey(name);
+        return vm.deriveKey(ANVIL_MNEMONIC, anvilIndex);
+    }
+}

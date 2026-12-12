@@ -32,6 +32,8 @@ make deploy-local               # terminal 2: mocks, governance, oracle, treasur
 cat contracts/deployments/31337.json
 make indexer                    # terminal 3: index the deployment into Postgres (metrics on :9101)
 make worker                     # terminal 4 (optional): runs backfill / reconcile jobs
+                                #   (VAULTX_RECONCILE_INTERVAL_S=600 also schedules reconciliations)
+make demo-local                 # the recorded demo: open positions, 30 days pass, WETH crashes, liquidation
 curl -s localhost:8000/api/v1/markets
 ```
 The indexer and worker run on the host because Anvil listens on 127.0.0.1 only (binding it publicly would
@@ -52,6 +54,11 @@ deployment manifest is compiled in (ADR-0012).
 down) against its own Anvil on port 8546. It uses Playwright's Chromium when installed
 (`npx playwright install chromium`), else the pinned Playwright Docker image (for example on Ubuntu 20.04, which
 Playwright no longer supports).
+`make test-e2e-full` (needs `make up` for Postgres) runs the full-stack scenario instead: its own Anvil,
+deployment, a fresh `vaultx_e2e` database, the real indexer, worker and API, the web app, and three browser
+contexts with separate wallets (supplier, borrower, liquidator). It covers the roadmap's 10-step flow and the
+failure cases; see `docs/testing/e2e-scenarios.md`. Logs are kept in `apps/web/e2e/.run/`.
+
 Deployments are deterministic. A fresh Anvil always yields the same addresses, e.g. USDC
 `0x5FbDB2315678afecb367f032d93F642f64180aa3`. No private key is stored in the repository: the script uses
 `--unlocked --sender <anvil account #0>`.
@@ -67,7 +74,8 @@ make reset      # stop containers and delete the local database volume
 
 ## Checks
 
-`make lint`, `make slither`, `make ci` (lint + all tests + slither). GitHub Actions runs the same steps
+`make lint`, `make slither`, `make ci` (lint, all tests, both E2E suites, differential fuzzing, Slither, gas;
+needs `make up` and Docker or Playwright's Chromium). GitHub Actions runs the same steps
 (`.github/workflows/ci.yml`), with actions pinned to commit SHAs, a read-only token, `pip-audit`, `npm audit`,
 a Trivy container scan and gitleaks.
 

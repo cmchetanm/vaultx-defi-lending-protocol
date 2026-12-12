@@ -1,3 +1,8 @@
+DemoTest:test_LocalKeysAreAnvilAccounts() (gas: 13396)
+DemoTest:test_OtherChainsRequireKeysFromTheEnvironment() (gas: 13729)
+DemoTest:test_PhasesOpenCrashLiquidateRestore() (gas: 2869537)
+DemoTest:test_ReadsTheDeploymentManifest() (gas: 65474)
+DemoTest:test_UnknownPhaseReverts() (gas: 63236)
 DeployMocksTest:test_DeploysAssetsAndFeedsWithPresetPrices() (gas: 6426764)
 DeployTest:test_DeploysAWorkingProtocol() (gas: 28681522)
 HealthLibTest:test_ExactBoundaryIsNotLiquidatable() (gas: 33934)

@@ -17,7 +17,7 @@ from vaultx_db import make_engine
 
 from .config import IndexerSettings
 from .indexer import ChainMovedError, DeepReorgError, Indexer
-from .worker import enqueue, run_one
+from .worker import enqueue, run_one, schedule_reconcile
 
 log = structlog.get_logger("vaultx.cli")
 
@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "worker":
         start_http_server(settings.metrics_port + 1, addr=settings.metrics_addr)
         while True:
+            schedule_reconcile(ix, settings.reconcile_interval_s)
             if run_one(ix) is None:
                 time.sleep(settings.poll_interval_s)
     elif args.cmd == "enqueue":

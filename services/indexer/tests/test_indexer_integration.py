@@ -3,7 +3,7 @@
 from typing import Any
 
 import pytest
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from vaultx_db.models import (
     Block,
     Event,
@@ -14,12 +14,13 @@ from vaultx_db.models import (
     MarketSnapshot,
     Position,
     PositionEvent,
+    ReconciliationRun,
     Transaction,
 )
 from vaultx_indexer.chain import Chain, RawLog
 from vaultx_indexer.indexer import ChainMovedError, DeepReorgError, Indexer
 from vaultx_indexer.reconcile import reconcile
-from vaultx_indexer.worker import enqueue, run_one
+from vaultx_indexer.worker import enqueue, run_one, schedule_reconcile
 
 from .conftest import CONTRACTS
 from .protocol import Protocol
@@ -373,6 +374,36 @@ def test_reconcile_job(indexer, protocol):
     enqueue(indexer, "reconcile", {})
     job = run_one(indexer)
     assert job is not None and job.status == "done" and job.result["mismatches"] == 0
+
+
+def test_reconcile_during_an_unrepaired_reorg_records_nothing(indexer, protocol):
+    protocol.supply(protocol.bob, "USDC", 1_000 * USDC)
+    indexer.run_until_caught_up()
+    fork_point = protocol.snapshot()
+    protocol.supply(protocol.bob, "USDC", 2_000 * USDC)
+    indexer.run_until_caught_up()
+    protocol.revert(fork_point)  # the indexer has not seen this yet
+    protocol.mine(3)
+    with pytest.raises(ChainMovedError, match="reorged out"):
+        reconcile(indexer)  # without the check, the orphaned supply was reported as drift
+    with indexer.sessions() as s:
+        assert s.execute(select(func.count()).select_from(ReconciliationRun)).scalar_one() == 0
+    indexer.run_until_caught_up()
+    assert reconcile(indexer).ok
+
+
+def test_scheduled_reconcile_respects_interval_and_pending_jobs(indexer, protocol):
+    indexer.run_until_caught_up()
+    assert schedule_reconcile(indexer, 0) is None  # disabled
+    first = schedule_reconcile(indexer, 3600)
+    assert first is not None
+    assert schedule_reconcile(indexer, 0.001) is None  # one is already queued
+    job = run_one(indexer)
+    assert job is not None and job.id == first and job.status == "done"
+    assert schedule_reconcile(indexer, 3600) is None  # the last one is recent
+    with indexer.sessions.begin() as s:  # age it past the interval
+        s.execute(update(Job).values(created_at=func.now() - text("interval '2 hours'")))
+    assert schedule_reconcile(indexer, 3600) is not None
 
 
 def test_bootstrap_refuses_a_different_chain(protocol, settings, engine, deployment):

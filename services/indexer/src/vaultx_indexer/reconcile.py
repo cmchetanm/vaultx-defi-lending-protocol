@@ -4,6 +4,10 @@ For every indexed (user, asset) the pool's `getPosition` at the checkpoint block
 `positions` row, and per-market sums of positions must equal `getMarket` totals. Any difference
 is drift (a missed event, a bug, manual tampering): it is recorded in `reconciliation_runs`,
 exported as a metric, and can be repaired with a backfill job.
+
+The block is checked to still be canonical after the reads: a reconciliation that overlaps a reorg
+the indexer has not yet repaired would otherwise report the orphaned fork as drift (F-028). It
+raises ChainMovedError instead and records nothing; the worker retries it.
 """
 
 from typing import Any
@@ -13,7 +17,7 @@ from prometheus_client import Gauge
 from sqlalchemy import func, select
 from vaultx_db.models import IndexerCheckpoint, Position, ReconciliationRun
 
-from .indexer import CHECKPOINT, Indexer
+from .indexer import CHECKPOINT, ChainMovedError, Indexer
 
 log = structlog.get_logger("vaultx.reconcile")
 DRIFT = Gauge("vaultx_reconcile_mismatches", "Mismatches in the last reconciliation", ["chain_id"])
@@ -22,11 +26,11 @@ MAX_DETAILS = 100
 
 def reconcile(ix: Indexer) -> ReconciliationRun:
     with ix.sessions.begin() as s:
-        block = s.execute(
-            select(IndexerCheckpoint.last_block).where(
+        block, block_hash = s.execute(
+            select(IndexerCheckpoint.last_block, IndexerCheckpoint.last_block_hash).where(
                 IndexerCheckpoint.chain_id == ix.cid, IndexerCheckpoint.name == CHECKPOINT
             )
-        ).scalar_one()
+        ).one()
         rows = s.execute(select(Position).where(Position.chain_id == ix.cid)).scalars().all()
         details: list[dict[str, Any]] = []
         mismatches = 0
@@ -56,6 +60,9 @@ def reconcile(ix: Indexer) -> ReconciliationRun:
                 mismatches += 1
                 if len(details) < MAX_DETAILS:
                     details.append(_diff("market", None, asset, indexed_totals, onchain_totals))
+
+        if block_hash is not None and ix.chain.block(block).hash != block_hash:
+            raise ChainMovedError(f"block {block} was reorged out; retry after the indexer repairs")
 
         run = ReconciliationRun(
             chain_id=ix.cid,

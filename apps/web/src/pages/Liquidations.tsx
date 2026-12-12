@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isAddress, type Address } from "viem";
-import { useBlockNumber, useConfig } from "wagmi";
+import { useConfig } from "wagmi";
 import { simulateContract } from "wagmi/actions";
 import { AddressLink, FreshnessBadge, HealthValue, LiveBadge, Notice, TxLink, TxStatus } from "../components/common";
 import { useWriter } from "../components/Header";
 import { useApp } from "../context";
-import { loadAccount, need, useAccountState, useProtocol } from "../hooks/useProtocol";
+import { loadAccount, need, useAccountState, useChainHead, useProtocol } from "../hooks/useProtocol";
 import { useTx } from "../hooks/useTx";
 import { apiGet, ApiError, type LiquidationItem } from "../lib/api";
 import { describeError } from "../lib/errors";
@@ -100,7 +100,7 @@ function CheckAccount() {
   const tx = useTx();
   const protocol = useProtocol(deployment);
   const me = useAccountState(deployment, writer);
-  const { data: block } = useBlockNumber({ watch: true });
+  const { data: block } = useChainHead();
   const [input, setInput] = useState("");
   const borrower = isAddress(input.trim()) ? (input.trim() as Address) : undefined;
   const target = useQuery({

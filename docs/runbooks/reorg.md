@@ -35,6 +35,9 @@
 
 ## Reconciliation mismatch
 
+A reconciliation that overlaps a reorg is not recorded as drift: it fails with "reorged out" and the worker
+retries it after the indexer repairs the fork (F-028). A recorded mismatch is therefore real drift.
+
 1. Read the run details: `SELECT details FROM reconciliation_runs ORDER BY id DESC LIMIT 1;` Each entry names
    the user, asset and field with indexed vs on-chain values.
 2. Most likely a missed log (RPC returned an incomplete `eth_getLogs`). Repair with an idempotent backfill over

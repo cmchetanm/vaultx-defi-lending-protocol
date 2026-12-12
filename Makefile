@@ -11,8 +11,8 @@ RPC_URL ?= http://127.0.0.1:$(ANVIL_PORT)
 ANVIL_SENDER ?= 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e web test-web lint fmt slither gas gas-update \
-        vectors abi diff-fuzz anvil deploy-local up down reset ci
+.PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e test-e2e-full web test-web lint fmt slither gas gas-update \
+        vectors abi diff-fuzz anvil deploy-local demo-local up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -51,6 +51,9 @@ worker: ## run the job worker (backfill / reconcile jobs) against the local depl
 
 test-e2e: ## browser end-to-end journey (own Anvil + deployment; Playwright native or in its pinned Docker image)
 	cd apps/web && ./e2e/run.sh
+
+test-e2e-full: ## the full-stack scenario: Anvil, indexer, worker, API and web app, three wallets (needs make up)
+	cd apps/web && E2E_STACK=full ./e2e/run.sh
 
 web: ## run the web app against the local deployment (make anvil, make deploy-local; API via make up)
 	cd apps/web && npm run dev
@@ -102,6 +105,13 @@ deploy-local: ## deploy the full protocol (mocks, governance, pool) to the local
 	cd contracts && forge script script/Deploy.s.sol --rpc-url $(RPC_URL) --broadcast \
 	  --unlocked --sender $(ANVIL_SENDER)
 
+demo-local: ## the recorded demo on the local deployment: open positions, 30 days pass, WETH crashes, liquidate
+	cd contracts && PHASE=open forge script script/Demo.s.sol --rpc-url $(RPC_URL) --broadcast --slow
+	cast rpc --rpc-url $(RPC_URL) evm_increaseTime 2592000 >/dev/null
+	cast rpc --rpc-url $(RPC_URL) evm_mine >/dev/null
+	cd contracts && PHASE=crash forge script script/Demo.s.sol --rpc-url $(RPC_URL) --broadcast --slow
+	cd contracts && PHASE=liquidate forge script script/Demo.s.sol --rpc-url $(RPC_URL) --broadcast --slow
+
 up: ## start Postgres, run migrations, start the API
 	$(COMPOSE) up -d --build
 
@@ -111,4 +121,4 @@ down: ## stop containers (keeps data)
 reset: ## stop containers AND delete the local database volume
 	$(COMPOSE) down -v
 
-ci: lint test test-e2e diff-fuzz slither gas ## run the CI checks locally
+ci: lint test test-e2e test-e2e-full diff-fuzz slither gas ## run the CI checks locally

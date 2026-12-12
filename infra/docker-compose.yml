@@ -56,7 +56,9 @@ services:
     profiles: [indexer]
     build: {context: .., dockerfile: services/indexer/Dockerfile}
     command: ["worker"]
-    environment: *indexer-env
+    environment:
+      <<: *indexer-env
+      VAULTX_RECONCILE_INTERVAL_S: ${VAULTX_RECONCILE_INTERVAL_S:-600}  # scheduled reconciliation; 0 = off
     volumes: ["../contracts/deployments:/deployments:ro"]
     ports: ["127.0.0.1:9102:9102"]
     restart: unless-stopped

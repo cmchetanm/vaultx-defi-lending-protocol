@@ -14,7 +14,7 @@ export function PositionPage() {
   const [selected, setSelected] = useState<{ token: string; kind: Kind } | null>(null);
 
   if (!conn.address) return <p className="muted">Connect a wallet to see your position.</p>;
-  if (account.isError || protocol.isError) return <Notice tone="error">Could not read your position from the chain RPC.</Notice>;
+  if (account.isError || protocol.isError || (protocol.rpcDown && !protocol.data)) return <Notice tone="error">Could not read your position from the chain RPC.</Notice>;
   if (!account.data || !protocol.data) return <p className="muted">Reading your position from the chain…</p>;
   const acc = account.data;
   const h = acc.health;

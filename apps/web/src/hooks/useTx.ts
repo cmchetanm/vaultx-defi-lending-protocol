@@ -1,9 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useReducer } from "react";
 import type { Abi, Address, ReplacementReturnType } from "viem";
+import { waitForTransactionReceipt } from "viem/actions";
 import { useConfig } from "wagmi";
-import { simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
+import { getClient, simulateContract, writeContract } from "wagmi/actions";
 import { describeError } from "../lib/errors";
+import { need } from "./useProtocol";
 import { idle, isBusy, txReducer } from "../lib/tx";
 
 export interface WriteRequest {
@@ -49,7 +51,9 @@ export function useTx() {
       dispatch({ type: "submitted", hash });
       try {
         let replaced: ReplacementReturnType | undefined;
-        const receipt = await waitForTransactionReceipt(config, {
+        // viem's action, not wagmi's: wagmi's throws on a reverted receipt, which would hide a revert as "outcome
+        // unknown" (found by the pause-during-borrow scenario, F-027)
+        const receipt = await waitForTransactionReceipt(need(getClient(config), "chain client"), {
           hash,
           onReplaced: (r) => {
             replaced = r;
