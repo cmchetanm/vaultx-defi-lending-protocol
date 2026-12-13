@@ -29,3 +29,4 @@ contracts/deployments/dryrun-*.json
 apps/web/test-results/
 apps/web/playwright-report/
 apps/web/e2e/.run/
+contracts/broadcast/**/*.recovery.lock

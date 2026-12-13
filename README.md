@@ -19,7 +19,7 @@ repayment, utilization-based interest, oracle-validated health checks and permis
 | M7 Indexer, worker, API | implemented and tested locally: reorg-aware indexer (rollback and replay, duplicate and missed logs, crash and restart), reconciliation against contract views, Postgres job worker, 8 read endpoints; end-to-end test compares API health with `accountHealth` on Anvil. Docs: `docs/api.md`, ADR-0011, `docs/runbooks/reorg.md` |
 | M8 Frontend | implemented and tested locally: markets, position, liquidations, activity, read-only protocol view; health preview mirrors HealthLib (60 shared vectors); transaction state machine with hashes and explorer links; Playwright journey (12 steps) against Anvil. Design: ADR-0012 |
 | M9 End-to-end scenarios | implemented and tested locally: full-stack Playwright scenario (Anvil, indexer, worker, API, web app; three wallets) covering the 10-step flow plus RPC outage, oracle outage, pause during a borrow, reorg and backend outage; `Demo.s.sol` in phases with `make demo-local`. Mapping: `docs/testing/e2e-scenarios.md` |
-| M10 | not started |
+| M10 Sepolia | in progress: **deployed to Sepolia and source-verified on Etherscan (14/14)**, all 29 transactions checked on-chain; addresses in [docs/deployment-sepolia.md](docs/deployment-sepolia.md). Remaining: demo on Sepolia, web app for Sepolia, final docs. Not audited |
 
 Implemented, tested, deployed, verified and audited are tracked separately. Nothing has been deployed,
 verified or audited yet.

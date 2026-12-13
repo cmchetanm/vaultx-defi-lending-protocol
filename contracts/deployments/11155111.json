@@ -1,0 +1,426 @@
+{
+  "abiVersion": "1",
+  "admin": "0x5b14eD2C0E80c090B98E966b69C553b5e58102c4",
+  "assets": {
+    "USDC": {
+      "decimals": 6,
+      "feed": "0xc7Fd9B86854a9f7AC8294EBe2fEDBcC2831Cb15D",
+      "token": "0xbA033842Dc756f3ee8b4ac7e3527ae3826C3e4EF"
+    },
+    "WBTC": {
+      "decimals": 8,
+      "feed": "0x4f5d1D8c22319c0d3fbaFd2a59bC7b17F5746af5",
+      "token": "0x2dD8FA11707ae58AE794A285022077e94d3d5a9b"
+    },
+    "WETH": {
+      "decimals": 18,
+      "feed": "0xf26A90f3e0462e4D1c1eF6924F300b56c5710E2a",
+      "token": "0xd9D166d63b50d45aD6F598E95137b0e567280A76"
+    }
+  },
+  "chainId": 11155111,
+  "governanceDelaySeconds": 86400,
+  "governor": "0x0BC545060e8f61FfFe2A641f3a5a287CA9bF8F73",
+  "lendingPool": "0xEB8a9daf41BD88dDbDB92A4BF35C1c249c85924F",
+  "oracleAdapter": "0x948F07d70D6dF33bc49c0Ef5A64084Cb8B432C6a",
+  "riskManager": "0x92671B29565Dc4421721C8258da5c2186C0bb8E0",
+  "startBlock": 12330850,
+  "treasury": "0x677334aFEc2fDd831964e7925bFEE6ad0C4E4948",
+  "deploymentBlock": 12330852,
+  "contracts": {
+    "MockERC20": [
+      {
+        "address": "0xba033842dc756f3ee8b4ac7e3527ae3826c3e4ef",
+        "txHash": "0xa376cdc520b6d4687537f88c5b21c9c1bac0384098786be0867723705cec5d7c",
+        "block": 12330852
+      },
+      {
+        "address": "0x2dd8fa11707ae58ae794a285022077e94d3d5a9b",
+        "txHash": "0xd0d2abc1aa4a7640496ed8c8c4e83c764139143c42abd6077afdfc005905dc82",
+        "block": 12330853
+      }
+    ],
+    "MockWETH": [
+      {
+        "address": "0xd9d166d63b50d45ad6f598e95137b0e567280a76",
+        "txHash": "0x576521540568c8f01eb303ad8040d9b55f4467c1ba4f0c66178504ce46b7f841",
+        "block": 12330856
+      }
+    ],
+    "MockAggregatorV3": [
+      {
+        "address": "0xc7fd9b86854a9f7ac8294ebe2fedbcc2831cb15d",
+        "txHash": "0xf061ee80119b357cfb74cd2a437465c71b678be5b2b665bcee2755bacbbf1b53",
+        "block": 12330857
+      },
+      {
+        "address": "0x4f5d1d8c22319c0d3fbafd2a59bc7b17f5746af5",
+        "txHash": "0xc02b0d77a8f9c6ffe52f4e920e38ad0de3a164176f186c5958d275b61d470a85",
+        "block": 12330859
+      },
+      {
+        "address": "0xf26a90f3e0462e4d1c1ef6924f300b56c5710e2a",
+        "txHash": "0x02bba3a26a1f1fedd30c48f5382a7b5e67352a593c0d268b288a01391d53ad04",
+        "block": 12330860
+      }
+    ],
+    "VaultXGovernor": [
+      {
+        "address": "0x0bc545060e8f61fffe2a641f3a5a287ca9bf8f73",
+        "txHash": "0xfbf01403814af0c17d404161f91fb57f817f5f936aa756eefeb6ef7953e7e232",
+        "block": 12330862
+      }
+    ],
+    "RiskManager": [
+      {
+        "address": "0x92671b29565dc4421721c8258da5c2186c0bb8e0",
+        "txHash": "0x23a301137f4a68c98282dec98bf340223da7558ac2083063220d2a25246ebbac",
+        "block": 12330863
+      }
+    ],
+    "OracleAdapter": [
+      {
+        "address": "0x948f07d70d6df33bc49c0ef5a64084cb8b432c6a",
+        "txHash": "0xf194546fb74c15dd5b358975a434502bb81adb021582a034f19cd9ccaf5b0e96",
+        "block": 12330864
+      }
+    ],
+    "ProtocolTreasury": [
+      {
+        "address": "0x677334afec2fdd831964e7925bfee6ad0c4e4948",
+        "txHash": "0xfa14f2f87247a0d1dc5fba964126062d8eaa789be526d564afc57ee42c25a578",
+        "block": 12330865
+      }
+    ],
+    "LendingPool": [
+      {
+        "address": "0xeb8a9daf41bd88ddbdb92a4bf35c1c249c85924f",
+        "txHash": "0x04a36fc7a911fba0fddda2edddff67ccf61496186f63229a16ede2d3832f064c",
+        "block": 12330866
+      }
+    ],
+    "InterestRateModel": [
+      {
+        "address": "0x9322197d40d2a7a62e6b584e884d9f2a5f25e37e",
+        "txHash": "0x2cee9761d46a085f9af9b14f06518068114971177cfc6b35924e7a1914df8bcb",
+        "block": 12330873
+      },
+      {
+        "address": "0xf1874e93865da00b20baed0742a34f7f52dd6d1e",
+        "txHash": "0x8fa7b13903a3653c656e1cc9df2069be9406541bd83df10f021eb7e804fc9ef7",
+        "block": 12330875
+      },
+      {
+        "address": "0x29746051e8b0bf7adbc3be4648a74b8399038982",
+        "txHash": "0xad42d2b84caf65bb1076342232b90c5d232195d6f7ab7bac48e1794834173272",
+        "block": 12330876
+      }
+    ]
+  },
+  "transactions": [
+    {
+      "hash": "0xa376cdc520b6d4687537f88c5b21c9c1bac0384098786be0867723705cec5d7c",
+      "type": "CREATE",
+      "contract": "MockERC20",
+      "function": null,
+      "status": "success",
+      "block": 12330852
+    },
+    {
+      "hash": "0xd0d2abc1aa4a7640496ed8c8c4e83c764139143c42abd6077afdfc005905dc82",
+      "type": "CREATE",
+      "contract": "MockERC20",
+      "function": null,
+      "status": "success",
+      "block": 12330853
+    },
+    {
+      "hash": "0x576521540568c8f01eb303ad8040d9b55f4467c1ba4f0c66178504ce46b7f841",
+      "type": "CREATE",
+      "contract": "MockWETH",
+      "function": null,
+      "status": "success",
+      "block": 12330856
+    },
+    {
+      "hash": "0xf061ee80119b357cfb74cd2a437465c71b678be5b2b665bcee2755bacbbf1b53",
+      "type": "CREATE",
+      "contract": "MockAggregatorV3",
+      "function": null,
+      "status": "success",
+      "block": 12330857
+    },
+    {
+      "hash": "0xc02b0d77a8f9c6ffe52f4e920e38ad0de3a164176f186c5958d275b61d470a85",
+      "type": "CREATE",
+      "contract": "MockAggregatorV3",
+      "function": null,
+      "status": "success",
+      "block": 12330859
+    },
+    {
+      "hash": "0x02bba3a26a1f1fedd30c48f5382a7b5e67352a593c0d268b288a01391d53ad04",
+      "type": "CREATE",
+      "contract": "MockAggregatorV3",
+      "function": null,
+      "status": "success",
+      "block": 12330860
+    },
+    {
+      "hash": "0xfbf01403814af0c17d404161f91fb57f817f5f936aa756eefeb6ef7953e7e232",
+      "type": "CREATE",
+      "contract": "VaultXGovernor",
+      "function": null,
+      "status": "success",
+      "block": 12330862
+    },
+    {
+      "hash": "0x23a301137f4a68c98282dec98bf340223da7558ac2083063220d2a25246ebbac",
+      "type": "CREATE",
+      "contract": "RiskManager",
+      "function": null,
+      "status": "success",
+      "block": 12330863
+    },
+    {
+      "hash": "0xf194546fb74c15dd5b358975a434502bb81adb021582a034f19cd9ccaf5b0e96",
+      "type": "CREATE",
+      "contract": "OracleAdapter",
+      "function": null,
+      "status": "success",
+      "block": 12330864
+    },
+    {
+      "hash": "0xfa14f2f87247a0d1dc5fba964126062d8eaa789be526d564afc57ee42c25a578",
+      "type": "CREATE",
+      "contract": "ProtocolTreasury",
+      "function": null,
+      "status": "success",
+      "block": 12330865
+    },
+    {
+      "hash": "0x04a36fc7a911fba0fddda2edddff67ccf61496186f63229a16ede2d3832f064c",
+      "type": "CREATE",
+      "contract": "LendingPool",
+      "function": null,
+      "status": "success",
+      "block": 12330866
+    },
+    {
+      "hash": "0xee64af4a458289736c045aea2407a4db25c3cc9326e361c9d8e2e9083617a634",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "setTargetFunctionRole(address,bytes4[],uint64)",
+      "status": "success",
+      "block": 12330867
+    },
+    {
+      "hash": "0xbcf8d67c7deb962ae54772c47f1ec0fa7fcaf1b97f1ef32c60a5452ed138ce37",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "setTargetFunctionRole(address,bytes4[],uint64)",
+      "status": "success",
+      "block": 12330868
+    },
+    {
+      "hash": "0x00bdf4d0888328b2bf413621bcdc1379e93bba387bcb06b1db25702b4356b919",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "setTargetFunctionRole(address,bytes4[],uint64)",
+      "status": "success",
+      "block": 12330869
+    },
+    {
+      "hash": "0x7c05939634dbc0f3b6f493cafa4382a3f4019845938a99690f6dd4315075efeb",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "setTargetFunctionRole(address,bytes4[],uint64)",
+      "status": "success",
+      "block": 12330871
+    },
+    {
+      "hash": "0x03dfa351473e79187c5b8f6b5085b514d8eb1287830db8e4412b116b8ce44e19",
+      "type": "CALL",
+      "contract": "RiskManager",
+      "function": "setPool(address)",
+      "status": "success",
+      "block": 12330872
+    },
+    {
+      "hash": "0x2cee9761d46a085f9af9b14f06518068114971177cfc6b35924e7a1914df8bcb",
+      "type": "CREATE",
+      "contract": "InterestRateModel",
+      "function": null,
+      "status": "success",
+      "block": 12330873
+    },
+    {
+      "hash": "0x8fa7b13903a3653c656e1cc9df2069be9406541bd83df10f021eb7e804fc9ef7",
+      "type": "CREATE",
+      "contract": "InterestRateModel",
+      "function": null,
+      "status": "success",
+      "block": 12330875
+    },
+    {
+      "hash": "0xad42d2b84caf65bb1076342232b90c5d232195d6f7ab7bac48e1794834173272",
+      "type": "CREATE",
+      "contract": "InterestRateModel",
+      "function": null,
+      "status": "success",
+      "block": 12330876
+    },
+    {
+      "hash": "0xe424f3000cd6b3f0152fe00d40d1b12517fb3ce510311d0bddf46b9d00b15e4a",
+      "type": "CALL",
+      "contract": "RiskManager",
+      "function": "listAsset(address,(bool,bool,uint16,uint16,uint16,uint16,uint16,address,uint128,uint128,uint128))",
+      "status": "success",
+      "block": 12330877
+    },
+    {
+      "hash": "0x873626c8e842a041733b2ad23c22535e67c7a2e433bd906881524b4b11fdc6be",
+      "type": "CALL",
+      "contract": "RiskManager",
+      "function": "listAsset(address,(bool,bool,uint16,uint16,uint16,uint16,uint16,address,uint128,uint128,uint128))",
+      "status": "success",
+      "block": 12330878
+    },
+    {
+      "hash": "0x83df57937a59d167a596f99e52125159f9cac97a081d74b8f9eacf2e48fe134a",
+      "type": "CALL",
+      "contract": "RiskManager",
+      "function": "listAsset(address,(bool,bool,uint16,uint16,uint16,uint16,uint16,address,uint128,uint128,uint128))",
+      "status": "success",
+      "block": 12330879
+    },
+    {
+      "hash": "0xb45ae385602926ad2d79eb66b45b97e004b2f67cf3bc28b3d8d350622b32a836",
+      "type": "CALL",
+      "contract": "OracleAdapter",
+      "function": "setFeed(address,address,uint256)",
+      "status": "success",
+      "block": 12330880
+    },
+    {
+      "hash": "0x52c0095298ae89cb868908a2349627949c829c0a90c2f5141c05310ae8c501d3",
+      "type": "CALL",
+      "contract": "OracleAdapter",
+      "function": "setFeed(address,address,uint256)",
+      "status": "success",
+      "block": 12330881
+    },
+    {
+      "hash": "0x30d4866b0be9fdc50a7027650293d69a74fb13c736938a74a998df45ccb96640",
+      "type": "CALL",
+      "contract": "OracleAdapter",
+      "function": "setFeed(address,address,uint256)",
+      "status": "success",
+      "block": 12330882
+    },
+    {
+      "hash": "0x73866429dc3e8be9c83a19f785b29ea8f5d37ae1d622156843d61f0930d80508",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "grantRole(uint64,address,uint32)",
+      "status": "success",
+      "block": 12330883
+    },
+    {
+      "hash": "0x55be4f16886147967be320eaff005dcca87d77016d4aad35ccba8239841fa026",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "grantRole(uint64,address,uint32)",
+      "status": "success",
+      "block": 12330884
+    },
+    {
+      "hash": "0x04e37497b99174325dfb74332f50a57e456aa4189f9b65bc74da99ef8a31d12e",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "grantRole(uint64,address,uint32)",
+      "status": "success",
+      "block": 12330885
+    },
+    {
+      "hash": "0x40ee79e3577e038ff12a48015c5623262b47e416691ad21deaca2641d25ebe2d",
+      "type": "CALL",
+      "contract": "VaultXGovernor",
+      "function": "grantRole(uint64,address,uint32)",
+      "status": "success",
+      "block": 12330886
+    }
+  ],
+  "allTransactionsSucceeded": true,
+  "compiler": {
+    "solc": "0.8.28",
+    "optimizer": true,
+    "optimizerRuns": 200,
+    "evmVersion": "cancun",
+    "viaIR": false
+  },
+  "sourceCommit": "f51ff28",
+  "explorer": "https://sepolia.etherscan.io",
+  "verification": {
+    "source": "Etherscan API getsourcecode",
+    "checkedAt": "2026-12-13T18:59:59Z",
+    "contracts": {
+      "MockERC20#1": {
+        "address": "0xba033842dc756f3ee8b4ac7e3527ae3826c3e4ef",
+        "verified": true
+      },
+      "MockERC20#2": {
+        "address": "0x2dd8fa11707ae58ae794a285022077e94d3d5a9b",
+        "verified": true
+      },
+      "MockWETH": {
+        "address": "0xd9d166d63b50d45ad6f598e95137b0e567280a76",
+        "verified": true
+      },
+      "MockAggregatorV3#1": {
+        "address": "0xc7fd9b86854a9f7ac8294ebe2fedbcc2831cb15d",
+        "verified": true
+      },
+      "MockAggregatorV3#2": {
+        "address": "0x4f5d1d8c22319c0d3fbafd2a59bc7b17f5746af5",
+        "verified": true
+      },
+      "MockAggregatorV3#3": {
+        "address": "0xf26a90f3e0462e4d1c1ef6924f300b56c5710e2a",
+        "verified": true
+      },
+      "VaultXGovernor": {
+        "address": "0x0bc545060e8f61fffe2a641f3a5a287ca9bf8f73",
+        "verified": true
+      },
+      "RiskManager": {
+        "address": "0x92671b29565dc4421721c8258da5c2186c0bb8e0",
+        "verified": true
+      },
+      "OracleAdapter": {
+        "address": "0x948f07d70d6df33bc49c0ef5a64084cb8b432c6a",
+        "verified": true
+      },
+      "ProtocolTreasury": {
+        "address": "0x677334afec2fdd831964e7925bfee6ad0c4e4948",
+        "verified": true
+      },
+      "LendingPool": {
+        "address": "0xeb8a9daf41bd88ddbdb92a4bf35c1c249c85924f",
+        "verified": true
+      },
+      "InterestRateModel#1": {
+        "address": "0x9322197d40d2a7a62e6b584e884d9f2a5f25e37e",
+        "verified": true
+      },
+      "InterestRateModel#2": {
+        "address": "0xf1874e93865da00b20baed0742a34f7f52dd6d1e",
+        "verified": true
+      },
+      "InterestRateModel#3": {
+        "address": "0x29746051e8b0bf7adbc3be4648a74b8399038982",
+        "verified": true
+      }
+    }
+  }
+}
