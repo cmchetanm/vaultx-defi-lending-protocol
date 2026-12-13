@@ -63,6 +63,28 @@ Deployments are deterministic. A fresh Anvil always yields the same addresses, e
 `0x5FbDB2315678afecb367f032d93F642f64180aa3`. No private key is stored in the repository: the script uses
 `--unlocked --sender <anvil account #0>`.
 
+## Sepolia deployment (testnet only)
+
+Needs in `.env` (never committed): `SEPOLIA_RPC_URL`, `ETHERSCAN_API_KEY`, `DEPLOYER_ACCOUNT` (a Foundry
+keystore: `cast wallet new ~/.foundry/keystores vaultx-deployer`), `DEPLOYER_ADDRESS` (its public address) and
+`ORACLE_ADMIN` (the account that will own the mock price feeds). Fund the deployer from a Sepolia faucet.
+
+```bash
+make sepolia-check              # refuses unless the RPC is Sepolia (11155111); shows balance and gas price
+make deploy-sepolia-dry         # simulates every transaction against Sepolia; no key, nothing sent
+make deploy-sepolia             # asks for the keystore password, broadcasts, verifies on Etherscan
+```
+
+`deploy-sepolia` refuses to run with uncommitted changes (the manifest records the commit) or when
+`contracts/deployments/11155111.json` already exists. It then completes the manifest from the broadcast record
+(`contracts/script/finalize_manifest.py`): every transaction hash and status, the deployment block, each
+contract's creation transaction, compiler settings, the source commit, and the verification status as
+Etherscan reports it. If verification is still pending, `make sepolia-manifest` checks again later.
+
+Governance on Sepolia: ADMIN and RISK_MANAGER calls are scheduled and execute 24 hours later
+(`GOVERNANCE_DELAY_SECONDS`); GUARDIAN pauses immediately; unpausing is an ADMIN call, so it waits too.
+Contract creation costs about 7 times Anvil's gas on Sepolia (F-031); `deploy-sepolia-dry` shows the estimate.
+
 ## Reset
 
 ```bash

@@ -23,6 +23,7 @@ dist/
 contracts/deployments/31337*.json
 *.tsbuildinfo
 contracts/deployments/test-*.json
+contracts/deployments/dryrun-*.json
 
 # Playwright output
 apps/web/test-results/

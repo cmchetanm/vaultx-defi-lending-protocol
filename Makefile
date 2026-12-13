@@ -22,7 +22,7 @@ VAULTX_DATABASE_URL ?= postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD
 VAULTX_REQUIRE_DB ?= 1
 
 .PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e test-e2e-full web test-web lint fmt slither gas gas-update \
-        vectors abi diff-fuzz anvil deploy-local demo-local up down reset ci
+        vectors abi diff-fuzz anvil deploy-local demo-local sepolia-check deploy-sepolia-dry deploy-sepolia sepolia-manifest up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -121,6 +121,35 @@ demo-local: ## the recorded demo on the local deployment: open positions, 30 day
 	cast rpc --rpc-url $(RPC_URL) evm_mine >/dev/null
 	cd contracts && PHASE=crash forge script script/Demo.s.sol --rpc-url $(RPC_URL) --broadcast --slow
 	cd contracts && PHASE=liquidate forge script script/Demo.s.sol --rpc-url $(RPC_URL) --broadcast --slow
+
+# --- Sepolia (testnet only). Secrets come from .env and are never echoed (lines start with @). ---
+SEPOLIA_CHAIN_ID := 11155111
+SEPOLIA_MANIFEST := contracts/deployments/$(SEPOLIA_CHAIN_ID).json
+
+sepolia-check: ## guards for the Sepolia targets: right chain, deployer balance, gas price
+	@test -n "$(SEPOLIA_RPC_URL)" || { echo "SEPOLIA_RPC_URL is not set in .env"; exit 1; }
+	@test -n "$(DEPLOYER_ADDRESS)" || { echo "DEPLOYER_ADDRESS (public address of the keystore) is not set in .env"; exit 1; }
+	@id=$$(cast chain-id --rpc-url "$(SEPOLIA_RPC_URL)") || { echo "SEPOLIA_RPC_URL is not reachable"; exit 1; }; \
+	  test "$$id" = "$(SEPOLIA_CHAIN_ID)" || { echo "refusing: the RPC is chain $$id, not Sepolia ($(SEPOLIA_CHAIN_ID))"; exit 1; }
+	@echo "chain: Sepolia ($(SEPOLIA_CHAIN_ID))"
+	@echo "deployer $(DEPLOYER_ADDRESS) balance: $$(cast balance --ether $(DEPLOYER_ADDRESS) --rpc-url "$(SEPOLIA_RPC_URL)") Sepolia ETH"
+	@echo "gas price now: $$(cast gas-price --rpc-url "$(SEPOLIA_RPC_URL)") wei"
+
+deploy-sepolia-dry: sepolia-check ## simulate the Sepolia deployment (no key needed, nothing is sent)
+	@cd contracts && DEPLOYMENT_FILE=dryrun-sepolia.json forge script script/Deploy.s.sol \
+	  --rpc-url "$(SEPOLIA_RPC_URL)" --sender $(DEPLOYER_ADDRESS) | grep -E "Estimated|SIMULATION|Error"
+
+deploy-sepolia: sepolia-check ## deploy to Sepolia and verify on Etherscan (asks for the keystore password)
+	@test -n "$(ETHERSCAN_API_KEY)" || { echo "ETHERSCAN_API_KEY is not set in .env"; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "refusing: commit your changes first (the manifest records the commit)"; exit 1; }
+	@test ! -f $(SEPOLIA_MANIFEST) || { echo "refusing: $(SEPOLIA_MANIFEST) exists (already deployed)"; exit 1; }
+	@cd contracts && forge script script/Deploy.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" \
+	  --account $(DEPLOYER_ACCOUNT) --sender $(DEPLOYER_ADDRESS) --broadcast --slow \
+	  --verify --etherscan-api-key "$(ETHERSCAN_API_KEY)" --retries 10 --delay 15
+	@uv run --no-project python contracts/script/finalize_manifest.py $(SEPOLIA_CHAIN_ID)
+
+sepolia-manifest: ## complete the Sepolia manifest again (e.g. refresh the Etherscan verification status)
+	@uv run --no-project python contracts/script/finalize_manifest.py $(SEPOLIA_CHAIN_ID)
 
 up: ## start Postgres, run migrations, start the API
 	$(COMPOSE) up -d --build
