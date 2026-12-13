@@ -19,6 +19,8 @@ interface IMintable {
 ///                            the borrower's health factor falls below 1
 ///           PHASE=liquidate  the liquidator repays the largest amount the close factor allows and seizes WETH
 ///           PHASE=restore    fresh prices with WETH back at 2,000
+///           PHASE=refresh    re-push every current price (no change): resets feed staleness before a session
+///           PHASE=fund       top up the four demo accounts with gas money from the default sender
 ///         Time between phases (interest accrual) is the caller's business: `make demo-local` warps Anvil.
 /// @dev Keys: on a real network, SUPPLIER_KEY, BORROWER_KEY, LIQUIDATOR_KEY, ORACLE_KEY from the environment
 ///      (required). On the local chain (31337) they are always derived from Anvil's published development mnemonic
@@ -66,6 +68,8 @@ contract Demo is Script {
         else if (p == keccak256("crash")) setPrices(d, k, vm.envOr("CRASH_PRICE_USD", uint256(1700)));
         else if (p == keccak256("liquidate")) liquidate(d, k);
         else if (p == keccak256("restore")) setPrices(d, k, 2000);
+        else if (p == keccak256("refresh")) refreshPrices(d, k);
+        else if (p == keccak256("fund")) fund(k);
         else revert UnknownPhase(phase);
         report(d, vm.addr(k.borrower));
     }
@@ -101,6 +105,39 @@ contract Demo is Script {
         d.wbtcFeed.setPrice(wbtc);
         d.wethFeed.setPrice(int256(wethUsd * 1e8));
         vm.stopBroadcast();
+    }
+
+    /// Re-pushes every feed's current answer as a new round: prices unchanged, staleness reset. On a testnet the
+    /// feeds go stale one hour (WETH, WBTC) or one day (USDC) after the last push; run this before a demo session.
+    function refreshPrices(Deployment memory d, Keys memory k) public {
+        (, int256 usdc,,,) = d.usdcFeed.latestRoundData();
+        (, int256 weth,,,) = d.wethFeed.latestRoundData();
+        (, int256 wbtc,,,) = d.wbtcFeed.latestRoundData();
+        vm.startBroadcast(k.oracle);
+        d.usdcFeed.setPrice(usdc);
+        d.wethFeed.setPrice(weth);
+        d.wbtcFeed.setPrice(wbtc);
+        vm.stopBroadcast();
+    }
+
+    /// Tops up each demo account to DEMO_FUND_WEI (default 0.005 ETH) of gas money. Sent by the script's default
+    /// sender (on Sepolia: the deployer keystore, one password prompt). Accounts already funded are skipped.
+    function fund(Keys memory k) public {
+        uint256 target = vm.envOr("DEMO_FUND_WEI", uint256(0.005 ether));
+        address[4] memory accounts =
+            [vm.addr(k.oracle), vm.addr(k.supplier), vm.addr(k.borrower), vm.addr(k.liquidator)];
+        vm.startBroadcast();
+        for (uint256 i; i < accounts.length; ++i) {
+            uint256 balance = accounts[i].balance;
+            if (balance < target) {
+                (bool ok,) = payable(accounts[i]).call{value: target - balance}("");
+                require(ok, "transfer failed");
+            }
+        }
+        vm.stopBroadcast();
+        for (uint256 i; i < accounts.length; ++i) {
+            console2.log("demo account", accounts[i], "balance (wei)", accounts[i].balance);
+        }
     }
 
     function liquidate(Deployment memory d, Keys memory k) public {

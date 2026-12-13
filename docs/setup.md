@@ -81,6 +81,19 @@ make deploy-sepolia             # asks for the keystore password, broadcasts, ve
 contract's creation transaction, compiler settings, the source commit, and the verification status as
 Etherscan reports it. If verification is still pending, `make sepolia-manifest` checks again later.
 
+Demo on Sepolia (the four throwaway demo accounts, keys in `.env`; add `DRY=1` to any of these to simulate only):
+
+```bash
+make fund-demo-sepolia          # once: tops each demo account up to 0.005 Sepolia ETH (keystore password)
+make refresh-prices-sepolia     # before every session: re-pushes current prices, feeds stale after 1 hour
+make demo-sepolia STEP=open     # supplier supplies 20,000 USDC; borrower: 5 WETH collateral, borrows 7,000 USDC
+make demo-sepolia STEP=crash    # WETH to $1,700: the borrower's health factor drops below 1
+make demo-sepolia STEP=liquidate  # liquidator repays half the debt and seizes WETH with the bonus
+make demo-sepolia STEP=restore  # WETH back to $2,000
+```
+
+On a real network time cannot be fast-forwarded, so interest between steps is real-time (small).
+
 Governance on Sepolia: ADMIN and RISK_MANAGER calls are scheduled and execute 24 hours later
 (`GOVERNANCE_DELAY_SECONDS`); GUARDIAN pauses immediately; unpausing is an ADMIN call, so it waits too.
 Contract creation costs about 7 times Anvil's gas on Sepolia (F-031); `deploy-sepolia-dry` shows the estimate.

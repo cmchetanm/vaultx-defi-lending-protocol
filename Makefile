@@ -22,7 +22,7 @@ VAULTX_DATABASE_URL ?= postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD
 VAULTX_REQUIRE_DB ?= 1
 
 .PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e test-e2e-full web test-web lint fmt slither gas gas-update \
-        vectors abi diff-fuzz anvil deploy-local demo-local sepolia-check deploy-sepolia-dry deploy-sepolia sepolia-manifest up down reset ci
+        vectors abi diff-fuzz anvil deploy-local demo-local sepolia-check deploy-sepolia-dry deploy-sepolia sepolia-manifest fund-demo-sepolia refresh-prices-sepolia demo-sepolia up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -150,6 +150,20 @@ deploy-sepolia: sepolia-check ## deploy to Sepolia and verify on Etherscan (asks
 
 sepolia-manifest: ## complete the Sepolia manifest again (e.g. refresh the Etherscan verification status)
 	@uv run --no-project python contracts/script/finalize_manifest.py $(SEPOLIA_CHAIN_ID)
+
+# Demo on Sepolia (keys of the throwaway demo accounts from .env). DRY=1 simulates without sending anything.
+SEPOLIA_SEND = $(if $(DRY),,--broadcast)
+
+fund-demo-sepolia: sepolia-check ## top up the 4 demo accounts with gas money from the deployer (keystore password)
+	@cd contracts && PHASE=fund forge script script/Demo.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" $(SEPOLIA_SEND) \
+	  --slow --sender $(DEPLOYER_ADDRESS) $(if $(DRY),,--account $(DEPLOYER_ACCOUNT))
+
+refresh-prices-sepolia: sepolia-check ## re-push current prices (no change) so feeds are fresh: run before a demo session
+	@cd contracts && PHASE=refresh forge script script/Demo.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" $(SEPOLIA_SEND) --slow
+
+demo-sepolia: sepolia-check ## one demo step on Sepolia: make demo-sepolia STEP=open|crash|liquidate|restore
+	@case "$(STEP)" in open|crash|liquidate|restore) ;; *) echo "usage: make demo-sepolia STEP=open|crash|liquidate|restore"; exit 1;; esac
+	@cd contracts && PHASE=$(STEP) forge script script/Demo.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" $(SEPOLIA_SEND) --slow
 
 up: ## start Postgres, run migrations, start the API
 	$(COMPOSE) up -d --build

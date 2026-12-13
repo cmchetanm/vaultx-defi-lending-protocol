@@ -46,9 +46,13 @@ contract DemoTest is Test {
     }
 
     function test_OtherChainsRequireKeysFromTheEnvironment() public {
-        vm.setEnv("ORACLE_KEY", "0"); // unset, whatever the developer's .env holds
+        // tests run in parallel and share the environment: clear every key, accept whichever is reported first
+        vm.setEnv("ORACLE_KEY", "0");
+        vm.setEnv("SUPPLIER_KEY", "0");
+        vm.setEnv("BORROWER_KEY", "0");
+        vm.setEnv("LIQUIDATOR_KEY", "0");
         vm.chainId(11_155_111);
-        vm.expectRevert(abi.encodeWithSelector(Demo.MissingKey.selector, "ORACLE_KEY"));
+        vm.expectPartialRevert(Demo.MissingKey.selector);
         demo.loadKeys();
     }
 
@@ -79,6 +83,33 @@ contract DemoTest is Test {
         demo.runPhase("restore", d, k);
         (, int256 weth,,,) = d.wethFeed.latestRoundData();
         assertEq(weth, 2000e8);
+    }
+
+    function test_RefreshKeepsPricesAndResetsStaleness() public {
+        uint256 later = vm.getBlockTimestamp() + 2 hours;
+        vm.warp(later); // WETH and WBTC feeds (1h heartbeat) are now stale
+        (,,, uint256 before,) = d.wethFeed.latestRoundData();
+        assertLt(before, later - 1 hours);
+        demo.runPhase("refresh", d, k);
+        (, int256 weth,, uint256 updatedAt,) = d.wethFeed.latestRoundData();
+        assertEq(weth, 2000e8);
+        assertEq(updatedAt, later);
+        (, int256 wbtc,,,) = d.wbtcFeed.latestRoundData();
+        assertEq(wbtc, 60_000e8);
+    }
+
+    function test_FundTopsUpOnlyWhatIsMissing() public {
+        address supplier = vm.addr(k.supplier);
+        vm.deal(supplier, 0.002 ether);
+        vm.deal(vm.addr(k.borrower), 1 ether); // already funded: untouched
+        vm.deal(address(this), 1 ether); // the default sender in tests
+        demo.runPhase("fund", d, k);
+        assertEq(supplier.balance, 0.005 ether);
+        assertEq(vm.addr(k.oracle).balance >= 0.005 ether, true);
+        assertEq(vm.addr(k.borrower).balance, 1 ether);
+        uint256 before = address(this).balance;
+        demo.runPhase("fund", d, k); // idempotent
+        assertEq(address(this).balance, before);
     }
 
     function test_UnknownPhaseReverts() public {
