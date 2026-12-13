@@ -30,8 +30,18 @@ contract DeployMocks is Script {
         m.wethFeed = new MockAggregatorV3(8, "ETH / USD (mock)", 2000e8, oracleAdmin);
     }
 
+    /// @notice Owner of the mock price feeds. Locally (31337) always `deployer` (Anvil account 0): ORACLE_ADMIN in
+    ///         .env is meant for testnets and is ignored here. Elsewhere ORACLE_ADMIN, defaulting to `deployer`.
+    function oracleAdminFor(address deployer) public view returns (address a) {
+        if (block.chainid == 31_337) return deployer;
+        a = vm.envOr("ORACLE_ADMIN", deployer);
+        require(
+            a != address(0), "ORACLE_ADMIN is the zero address: set a real address or remove it from .env"
+        );
+    }
+
     function run() external virtual returns (Mocks memory m) {
-        address oracleAdmin = vm.envOr("ORACLE_ADMIN", msg.sender);
+        address oracleAdmin = oracleAdminFor(msg.sender);
         vm.startBroadcast();
         m = deployMocks(oracleAdmin);
         vm.stopBroadcast();

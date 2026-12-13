@@ -10,6 +10,7 @@ import {DeployMocks} from "script/DeployMocks.s.sol";
 /// @notice The demo script's phases against a fresh deployment from the deploy script, as `make demo-local` runs
 ///         them (with a time warp between opening and the crash).
 contract DemoTest is Test {
+    // The developer's .env (exported by make) may hold testnet keys: each test sets what it relies on.
     Demo internal demo;
     Demo.Deployment internal d;
     Demo.Keys internal k;
@@ -39,7 +40,13 @@ contract DemoTest is Test {
         assertEq(vm.addr(k.liquidator), 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65);
     }
 
+    function test_LocalChainIgnoresKeysInTheEnvironment() public {
+        vm.setEnv("ORACLE_KEY", vm.toString(uint256(keccak256("some testnet key"))));
+        assertEq(vm.addr(demo.loadKeys().oracle), 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266);
+    }
+
     function test_OtherChainsRequireKeysFromTheEnvironment() public {
+        vm.setEnv("ORACLE_KEY", "0"); // unset, whatever the developer's .env holds
         vm.chainId(11_155_111);
         vm.expectRevert(abi.encodeWithSelector(Demo.MissingKey.selector, "ORACLE_KEY"));
         demo.loadKeys();

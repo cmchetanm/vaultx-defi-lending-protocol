@@ -58,3 +58,7 @@ uv run pytest -q                                              # unit, property, 
 uv run python scripts/gen_vectors.py ../../contracts/test/vectors
 uv run python scripts/gen_examples.py ../../docs/financial-model-examples.md
 ```
+
+## License
+
+[MIT](LICENSE). Testnet portfolio project: not audited, provided without warranty, not for real funds.

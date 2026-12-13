@@ -17,7 +17,7 @@
 
 ```bash
 git clone --recurse-submodules <repo> && cd vaultx-defi-lending-protocol
-cp .env.example .env            # optional; the defaults work locally
+cp .env.example .env            # optional; the defaults work locally (see "Environment" below)
 make bootstrap                  # submodules, uv envs, npm ci
 make build
 make up                         # Postgres on 127.0.0.1:5433, migrations, API on 127.0.0.1:8000
@@ -78,6 +78,17 @@ make reset      # stop containers and delete the local database volume
 needs `make up` and Docker or Playwright's Chromium). GitHub Actions runs the same steps
 (`.github/workflows/ci.yml`), with actions pinned to commit SHAs, a read-only token, `pip-audit`, `npm audit`,
 a Trivy container scan and gitleaks.
+
+## Environment
+
+`make` reads `.env` and exports it. The Postgres settings (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`,
+`POSTGRES_PORT`) drive Compose, the test database URL and the indexer's database URL, so they always agree.
+Postgres keeps the password it was first started with: after changing it, `make reset && make up` (this deletes
+the local database, which only holds re-indexable data). Under `make`, tests that need Postgres fail if it is
+unreachable instead of being skipped (`VAULTX_REQUIRE_DB=1`).
+
+Testnet settings (`ORACLE_ADMIN`, `*_KEY` for the demo) are ignored on the local chain: local deployments and
+the demo always use Anvil's accounts.
 
 ## Ports
 

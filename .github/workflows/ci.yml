@@ -32,7 +32,7 @@ jobs:
       - run: forge test -vv
         env: {FOUNDRY_PROFILE: ci}
       - name: gas regression
-        run: forge snapshot --no-match-test Fuzz --check
+        run: forge snapshot --no-match-test Fuzz --check --tolerance 1  # file-reading tests vary with the checkout path
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "${{ env.UV_VERSION }}"}
       - name: slither
@@ -85,6 +85,7 @@ jobs:
     env:
       VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx
       VAULTX_TEST_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx
+      VAULTX_REQUIRE_DB: "1"  # an unreachable DB fails instead of skipping
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {submodules: recursive, persist-credentials: false}

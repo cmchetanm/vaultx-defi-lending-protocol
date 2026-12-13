@@ -32,7 +32,18 @@ contract Deploy is DeployMocks {
         InterestRateModel wbtcIrm;
     }
 
+    /// @notice Local wiring: the deployer holds every role with no delay (demos and tests only).
     function deployCore(address admin, Mocks memory m, bool localRoles) public returns (Core memory c) {
+        return deployCore(admin, m, localRoles, 0);
+    }
+
+    /// @param governanceDelay Testnet governance (localRoles = false): the deployer holds ADMIN and RISK_MANAGER
+    ///        with this execution delay (every admin or risk change is scheduled, then executed after the delay),
+    ///        GUARDIAN (pause) and TREASURER with none. ADMIN's delay is set last, after the immediate setup calls.
+    function deployCore(address admin, Mocks memory m, bool localRoles, uint32 governanceDelay)
+        public
+        returns (Core memory c)
+    {
         c.gov = new VaultXGovernor(admin);
         c.risk = new RiskManager(address(c.gov), 5000, 10e18);
         c.oracle = new OracleAdapter(address(c.gov));
@@ -56,25 +67,36 @@ contract Deploy is DeployMocks {
             c.gov.grantRole(Roles.RISK_MANAGER, admin, 0);
             c.gov.grantRole(Roles.GUARDIAN, admin, 0);
             c.gov.grantRole(Roles.TREASURER, admin, 0);
+        } else {
+            c.gov.grantRole(Roles.GUARDIAN, admin, 0); // pausing must be immediate
+            c.gov.grantRole(Roles.TREASURER, admin, 0);
+            c.gov.grantRole(Roles.RISK_MANAGER, admin, governanceDelay);
+            c.gov.grantRole(Roles.ADMIN, admin, governanceDelay); // last: from here on, admin calls are scheduled
         }
     }
 
     function run() external override returns (Mocks memory m) {
         address admin = msg.sender;
-        address oracleAdmin = vm.envOr("ORACLE_ADMIN", admin);
+        address oracleAdmin = oracleAdminFor(admin);
         bool localRoles = vm.envOr("LOCAL_ROLES", block.chainid == 31_337);
+        uint256 delay = localRoles ? 0 : vm.envOr("GOVERNANCE_DELAY_SECONDS", uint256(1 days));
+        require(delay <= type(uint32).max, "GOVERNANCE_DELAY_SECONDS too large");
         uint256 startBlock = block.number;
 
         vm.startBroadcast();
         m = deployMocks(oracleAdmin);
-        Core memory c = deployCore(admin, m, localRoles);
+        Core memory c = deployCore(admin, m, localRoles, uint32(delay));
         vm.stopBroadcast();
 
-        _writeManifest(m, c, startBlock, admin);
+        _writeManifest(m, c, startBlock, admin, delay);
     }
 
-    function _writeManifest(Mocks memory m, Core memory c, uint256 startBlock, address admin) internal {
+    function _writeManifest(Mocks memory m, Core memory c, uint256 startBlock, address admin, uint256 delay)
+        internal
+    {
         string memory k = "deployment";
+        // seconds before a scheduled ADMIN or RISK_MANAGER call may execute (0: local roles, no schedule)
+        vm.serializeUint(k, "governanceDelaySeconds", delay);
         vm.serializeUint(k, "chainId", block.chainid);
         vm.serializeUint(k, "startBlock", startBlock);
         vm.serializeAddress(k, "admin", admin);

@@ -90,7 +90,10 @@ def engine() -> Iterator[Engine]:
             c.execute(text(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)"))
             c.execute(text(f"CREATE DATABASE {TEST_DB}"))
     except Exception as exc:  # noqa: BLE001
-        pytest.skip(f"Postgres not reachable for integration tests (make up): {type(exc).__name__}")
+        reason = f"Postgres not reachable at the test URL (make up, .env): {type(exc).__name__}"
+        if os.environ.get("VAULTX_REQUIRE_DB") == "1":
+            pytest.fail(reason, pytrace=False)  # make, CI: skipped DB tests must not pass
+        pytest.skip(reason)
     url = _db_url(ADMIN_URL, TEST_DB)
     cfg = Config(str(ROOT / "packages/vaultx-db/alembic.ini"))
     os.environ["VAULTX_DATABASE_URL"] = url

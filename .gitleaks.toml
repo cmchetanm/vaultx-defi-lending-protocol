@@ -1,0 +1,9 @@
+# gitleaks configuration (local scans and the CI `secrets` job).
+# Default rules, plus one allowlist: a value that is exactly an Ethereum address (0x + 40 hex digits) is public,
+# not a secret. Private keys are 64 hex digits and are still reported.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ethereum addresses are public identifiers"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']

@@ -10,6 +10,16 @@ RPC_URL ?= http://127.0.0.1:$(ANVIL_PORT)
 # Anvil account #0 from the public default test mnemonic (address only; no key is stored in the repo)
 ANVIL_SENDER ?= 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 COMPOSE := docker compose -f infra/docker-compose.yml
+# Test database: the same credentials and port as the Compose Postgres (from .env, else Compose's defaults)
+POSTGRES_USER ?= vaultx
+POSTGRES_PASSWORD ?= vaultx
+POSTGRES_DB ?= vaultx
+POSTGRES_PORT ?= 5433
+VAULTX_TEST_DATABASE_URL ?= postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)
+# make indexer / make worker on the host: the same database
+VAULTX_DATABASE_URL ?= postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)
+# Under make and CI an unreachable test database fails the run; plain pytest may skip those tests
+VAULTX_REQUIRE_DB ?= 1
 
 .PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e test-e2e-full web test-web lint fmt slither gas gas-update \
         vectors abi diff-fuzz anvil deploy-local demo-local up down reset ci
@@ -35,13 +45,11 @@ test-contracts: ## Foundry unit/fuzz/invariant tests
 test-model: ## Python reference model tests
 	cd research/reference-model && uv run pytest -q
 
-test-api: ## API tests (DB test runs when the compose DB is up)
-	VAULTX_TEST_DATABASE_URL=$${VAULTX_TEST_DATABASE_URL:-postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx} \
-	  uv run pytest apps/api -q
+test-api: ## API tests (needs the compose DB: make up)
+	uv run pytest apps/api -q
 
 test-indexer: ## indexer + end-to-end API tests (starts its own Anvil; needs the compose DB: make up)
-	VAULTX_TEST_DATABASE_URL=$${VAULTX_TEST_DATABASE_URL:-postgresql+psycopg://vaultx:vaultx@localhost:5433/vaultx} \
-	  uv run pytest services/indexer -q
+	uv run pytest services/indexer -q
 
 indexer: ## run the indexer against the local Anvil deployment (make anvil, make deploy-local)
 	VAULTX_DEPLOYMENT_MANIFEST=contracts/deployments/31337.json uv run vaultx-indexer run
@@ -85,8 +93,10 @@ diff-fuzz: ## live differential fuzzing: Solidity libraries vs the Python model 
 	cd research/reference-model && uv sync --frozen --quiet
 	cd contracts && FOUNDRY_PROFILE=diff forge test
 
-gas: ## compare gas against the committed snapshot (non-fuzz tests)
-	cd contracts && forge snapshot --no-match-test Fuzz --check
+gas: ## compare gas against the committed snapshot (non-fuzz tests; 1% tolerance)
+	# tests that read files spend a little gas per byte of the checkout path, so exact matching fails on other
+	# machines and in CI; 1% (whole percent only) absorbs that (measured < 0.2%) and still flags real changes
+	cd contracts && forge snapshot --no-match-test Fuzz --check --tolerance 1
 
 gas-update: ## refresh the gas snapshot after an intended change
 	cd contracts && forge snapshot --no-match-test Fuzz

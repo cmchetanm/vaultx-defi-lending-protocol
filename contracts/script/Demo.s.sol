@@ -20,9 +20,10 @@ interface IMintable {
 ///           PHASE=liquidate  the liquidator repays the largest amount the close factor allows and seizes WETH
 ///           PHASE=restore    fresh prices with WETH back at 2,000
 ///         Time between phases (interest accrual) is the caller's business: `make demo-local` warps Anvil.
-/// @dev Keys: SUPPLIER_KEY, BORROWER_KEY, LIQUIDATOR_KEY, ORACLE_KEY from the environment. Only on the local chain
-///      (31337), and only when they are unset, they are derived from Anvil's published development mnemonic
-///      (accounts 0, 2, 3, 4: the same accounts as the web E2E scenario). No key is stored in this repository.
+/// @dev Keys: on a real network, SUPPLIER_KEY, BORROWER_KEY, LIQUIDATOR_KEY, ORACLE_KEY from the environment
+///      (required). On the local chain (31337) they are always derived from Anvil's published development mnemonic
+///      (accounts 0, 2, 3, 4: the same accounts as the web E2E scenario) and the environment is ignored, so testnet
+///      keys in .env never leak into local runs. No key is stored in this repository.
 ///      Mock tokens and feeds only: this script mints test tokens and moves mock prices.
 contract Demo is Script {
     /// Anvil's default, publicly documented test mnemonic. It protects nothing and is only used on chain 31337.
@@ -143,9 +144,9 @@ contract Demo is Script {
     }
 
     function _key(string memory name, uint32 anvilIndex) internal view returns (uint256) {
+        if (block.chainid == 31_337) return vm.deriveKey(ANVIL_MNEMONIC, anvilIndex);
         uint256 key = vm.envOr(name, uint256(0));
-        if (key != 0) return key;
-        if (block.chainid != 31_337) revert MissingKey(name);
-        return vm.deriveKey(ANVIL_MNEMONIC, anvilIndex);
+        if (key == 0) revert MissingKey(name);
+        return key;
     }
 }
