@@ -26,6 +26,13 @@ export function MarketsPage() {
         <LiveBadge block={p.blockNumber} />
       </div>
       {p.paused ? <Notice tone="warn">The protocol is paused. Repaying and adding collateral remain available.</Notice> : null}
+      {p.markets.some((m) => m.priceWad === null) ? (
+        <Notice tone="warn">
+          A price is unavailable: its feed is stale or invalid, so the protocol refuses it. Borrowing, withdrawing collateral and
+          liquidations that need it are blocked; supplying, withdrawing supply and repaying still work. On this testnet the feeds are
+          mock feeds that the demo operator updates; they count as stale an hour after the last update (USDC: a day).
+        </Notice>
+      ) : null}
       <div className="table-wrap">
         <table>
           <thead>

@@ -18,6 +18,7 @@ from vaultx_db.models import Job
 
 from .indexer import Indexer
 from .reconcile import reconcile
+from .redact import describe
 
 log = structlog.get_logger("vaultx.worker")
 JOBS = Counter("vaultx_worker_jobs_total", "Jobs processed", ["kind", "outcome"])
@@ -116,7 +117,7 @@ def run_one(ix: Indexer, worker_id: str | None = None) -> Job | None:
                 .where(Job.id == job_id)
                 .values(
                     status="failed" if final else "queued",
-                    last_error=f"{type(exc).__name__}: {exc}"[:2000],
+                    last_error=f"{type(exc).__name__}: {describe(exc, 2000)}"[:2000],
                     run_after=datetime.now(UTC) + backoff,
                     locked_by=None,
                     finished_at=datetime.now(UTC) if final else None,

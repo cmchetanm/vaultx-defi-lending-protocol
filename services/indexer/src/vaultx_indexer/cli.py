@@ -17,6 +17,7 @@ from vaultx_db import make_engine
 
 from .config import IndexerSettings
 from .indexer import ChainMovedError, DeepReorgError, Indexer
+from .redact import describe
 from .worker import enqueue, run_one, schedule_reconcile
 
 log = structlog.get_logger("vaultx.cli")
@@ -62,13 +63,13 @@ def main(argv: list[str] | None = None) -> None:
             try:
                 caught_up = ix.run_once().at_head
             except ChainMovedError as exc:
-                log.warning("chain_moved", error=str(exc))
+                log.warning("chain_moved", error=describe(exc))
                 caught_up = False
             except DeepReorgError as exc:
-                log.critical("deep_reorg", error=str(exc), runbook="docs/runbooks/reorg.md")
+                log.critical("deep_reorg", error=describe(exc), runbook="docs/runbooks/reorg.md")
                 raise SystemExit(2) from exc
             except Exception as exc:  # noqa: BLE001 - keep polling; RPC/DB outages are transient
-                log.error("iteration_failed", error=type(exc).__name__, detail=str(exc)[:500])
+                log.error("iteration_failed", error=type(exc).__name__, detail=describe(exc))
                 caught_up = True
             if caught_up:
                 time.sleep(settings.poll_interval_s)

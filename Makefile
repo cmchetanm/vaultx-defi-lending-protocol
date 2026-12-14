@@ -22,7 +22,8 @@ VAULTX_DATABASE_URL ?= postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD
 VAULTX_REQUIRE_DB ?= 1
 
 .PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e test-e2e-full web test-web lint fmt slither gas gas-update \
-        vectors abi diff-fuzz anvil deploy-local demo-local sepolia-check deploy-sepolia-dry deploy-sepolia sepolia-manifest fund-demo-sepolia refresh-prices-sepolia demo-sepolia up down reset ci
+        vectors abi diff-fuzz anvil deploy-local demo-local sepolia-check deploy-sepolia-dry deploy-sepolia sepolia-manifest fund-demo-sepolia refresh-prices-sepolia demo-sepolia \
+        up-sepolia down-sepolia logs-sepolia web-sepolia build-web-sepolia preview-web-sepolia up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -164,6 +165,48 @@ refresh-prices-sepolia: sepolia-check ## re-push current prices (no change) so f
 demo-sepolia: sepolia-check ## one demo step on Sepolia: make demo-sepolia STEP=open|crash|liquidate|restore
 	@case "$(STEP)" in open|crash|liquidate|restore) ;; *) echo "usage: make demo-sepolia STEP=open|crash|liquidate|restore"; exit 1;; esac
 	@cd contracts && PHASE=$(STEP) forge script script/Demo.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" $(SEPOLIA_SEND) --slow
+
+# Sepolia stack: a separate Compose project with its own database volume and ports, so it never mixes with the
+# local stack. The indexer and worker read the chain through SEPOLIA_RPC_URL, which stays server-side.
+SEPOLIA_COMPOSE := docker compose -p vaultx-sepolia -f infra/docker-compose.yml --profile indexer
+SEPOLIA_STACK_ENV = VAULTX_RPC_URL="$(SEPOLIA_RPC_URL)" VAULTX_CHAIN_ID=11155111 POSTGRES_PORT=$(SEPOLIA_POSTGRES_PORT) \
+	API_PORT=$(SEPOLIA_API_PORT) INDEXER_METRICS_PORT=9111 WORKER_METRICS_PORT=9112 \
+	VAULTX_BATCH_BLOCKS=$(SEPOLIA_BATCH_BLOCKS) VAULTX_POLL_INTERVAL_S=$(SEPOLIA_POLL_INTERVAL_S)
+SEPOLIA_POSTGRES_PORT ?= 5435
+SEPOLIA_API_PORT ?= 8001
+# Alchemy's free tier answers eth_getLogs for at most 10 blocks; polling once per block (~12 s) keeps a
+# continuously running indexer inside the free monthly compute budget. Raise both on a paid plan.
+SEPOLIA_BATCH_BLOCKS ?= 10
+SEPOLIA_POLL_INTERVAL_S ?= 12
+# The browser's RPC for the Sepolia web app. Whatever is set here is compiled into the JavaScript bundle, so it
+# must be a public endpoint (or a key restricted to your site's origin), never SEPOLIA_RPC_URL.
+WEB_SEPOLIA_RPC_URL ?= https://ethereum-sepolia-rpc.publicnode.com
+WEB_SEPOLIA_ENV = VITE_DEPLOYMENT_MANIFEST=../../contracts/deployments/11155111.json VITE_RPC_URL="$(WEB_SEPOLIA_RPC_URL)" \
+	VITE_API_PROXY_TARGET=http://127.0.0.1:$(SEPOLIA_API_PORT)
+
+up-sepolia: ## start Postgres, API, indexer and worker for the Sepolia deployment (API on :8001)
+	@test -n "$(SEPOLIA_RPC_URL)" || { echo "SEPOLIA_RPC_URL is not set (.env)"; exit 1; }
+	@$(SEPOLIA_STACK_ENV) $(SEPOLIA_COMPOSE) up -d --build
+
+down-sepolia: ## stop the Sepolia stack (keeps its database)
+	@$(SEPOLIA_STACK_ENV) $(SEPOLIA_COMPOSE) down
+
+logs-sepolia: ## follow the Sepolia indexer and worker logs
+	@$(SEPOLIA_STACK_ENV) $(SEPOLIA_COMPOSE) logs -f --tail 50 indexer worker
+
+web-sepolia: ## run the web app against the Sepolia deployment: http://localhost:5174 (history via make up-sepolia)
+	@test "$(WEB_SEPOLIA_RPC_URL)" != "$(SEPOLIA_RPC_URL)" || { echo "WEB_SEPOLIA_RPC_URL must not be your private SEPOLIA_RPC_URL: it is sent to the browser"; exit 1; }
+	@cd apps/web && $(WEB_SEPOLIA_ENV) npm run dev -- --port 5174
+
+build-web-sepolia: ## build the Sepolia web app into apps/web/dist-sepolia (static files) and serve it on :4174
+	@test "$(WEB_SEPOLIA_RPC_URL)" != "$(SEPOLIA_RPC_URL)" || { echo "WEB_SEPOLIA_RPC_URL must not be your private SEPOLIA_RPC_URL: it is sent to the browser"; exit 1; }
+	@cd apps/web && $(WEB_SEPOLIA_ENV) npx tsc -b && $(WEB_SEPOLIA_ENV) npx vite build --outDir dist-sepolia --emptyOutDir
+	@key="$${SEPOLIA_RPC_URL##*/}"; if [ -n "$$key" ] && grep -rqF -- "$$key" apps/web/dist-sepolia; then \
+		echo "REFUSED: the private RPC key was found in apps/web/dist-sepolia; do not publish it"; exit 1; fi
+	@echo "apps/web/dist-sepolia is ready (no private RPC key inside). Preview: make preview-web-sepolia"
+
+preview-web-sepolia: ## serve the built Sepolia web app on http://localhost:4174 (/api proxied to :8001)
+	@cd apps/web && $(WEB_SEPOLIA_ENV) npx vite preview --outDir dist-sepolia --port 4174
 
 up: ## start Postgres, run migrations, start the API
 	$(COMPOSE) up -d --build

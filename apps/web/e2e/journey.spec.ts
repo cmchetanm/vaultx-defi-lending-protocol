@@ -194,6 +194,7 @@ test("a stale oracle blocks price-dependent actions with an explanation", async 
   await client.request({ method: "evm_mine" as never, params: [] as never });
   await page.goto("/#/markets");
   await expect(page.getByTestId("market-WETH")).toContainText("unavailable");
+  await expect(page.getByText(/A price is unavailable: its feed is stale or invalid/)).toBeVisible();
   await page.getByTestId("market-USDC").getByRole("button", { name: "Borrow" }).click();
   const p = panel("USDC");
   await p.getByLabel("Amount in USDC").fill("10");

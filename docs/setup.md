@@ -98,6 +98,29 @@ Governance on Sepolia: ADMIN and RISK_MANAGER calls are scheduled and execute 24
 (`GOVERNANCE_DELAY_SECONDS`); GUARDIAN pauses immediately; unpausing is an ADMIN call, so it waits too.
 Contract creation costs about 7 times Anvil's gas on Sepolia (F-031); `deploy-sepolia-dry` shows the estimate.
 
+### Web app and indexer on Sepolia
+
+```bash
+make up-sepolia                 # Postgres, API (:8001), indexer and worker for the Sepolia deployment
+make logs-sepolia               # follow the indexer and worker
+make web-sepolia                # dev server: http://localhost:5174 (history from the API on :8001)
+make build-web-sepolia          # static build in apps/web/dist-sepolia
+make preview-web-sepolia        # serve that build: http://localhost:4174
+make down-sepolia               # stop the Sepolia stack (its database is kept)
+```
+
+- The Sepolia stack is a separate Compose project (`vaultx-sepolia`) with its own database volume, so it never
+  mixes with local data. Its indexer reads the chain through `SEPOLIA_RPC_URL` on the server side, 10 blocks per
+  `eth_getLogs` call and one poll per Sepolia block, which fits Alchemy's free tier (F-037).
+- The browser reads the chain through `WEB_SEPOLIA_RPC_URL` (default: the public
+  `https://ethereum-sepolia-rpc.publicnode.com`). That value is compiled into the bundle, so it must never be your
+  private RPC URL; the targets refuse that, and the build fails if the private key appears in the output (F-038).
+- In the browser: a wallet (e.g. MetaMask) on Sepolia with a little Sepolia ETH for gas. The "Get test …" buttons
+  mint the mock tokens. Feeds count as stale an hour after the last price push (USDC: a day): run
+  `make refresh-prices-sepolia` before showing the app, or the price-dependent actions are refused.
+- Hosting the static build elsewhere: serve `dist-sepolia` and point `/api` at the API, or set `VITE_API_URL` at
+  build time and allow that origin in the API with `VAULTX_API_CORS_ORIGINS`.
+
 ## Reset
 
 ```bash

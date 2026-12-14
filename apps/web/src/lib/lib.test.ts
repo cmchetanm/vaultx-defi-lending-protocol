@@ -4,7 +4,7 @@ import { encodeErrorResult, ContractFunctionRevertedError, UserRejectedRequestEr
 import { describe, expect, test } from "vitest";
 import { protocolErrors } from "./abi";
 import { describeError, knownErrorNames } from "./errors";
-import { formatAmount, formatBps, formatHealth, formatUnits, formatUsd, parseAmount } from "./format";
+import { formatAmount, formatBps, formatCap, formatHealth, formatUnits, formatUsd, NO_CAP, parseAmount } from "./format";
 import { computeHealth, maxBorrow, previewAction, valueUp, type AssetPosition } from "./health";
 import { MAX_UINT256, RAY, WAD, aprBps, debtAssetsUp, mulDivUp, supplyAssetsDown, utilization } from "./math";
 import { idle, txReducer, type TxState } from "./tx";
@@ -34,6 +34,8 @@ describe("format", () => {
     expect(formatUnits(-1_500_000n, 6)).toBe("-1.5");
     expect(formatAmount(1n, 18)).toBe("<0.0001");
     expect(formatAmount(0n, 18)).toBe("0");
+    expect(formatCap(NO_CAP, 6)).toBe("no cap");
+    expect(formatCap(5_000_000n * 10n ** 6n, 6)).toBe("5,000,000");
   });
   test("usd, bps and health", () => {
     expect(formatUsd(15_000_000_001n * 10n ** 12n)).toBe("$15,000");

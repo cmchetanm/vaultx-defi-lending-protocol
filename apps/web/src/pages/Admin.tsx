@@ -3,7 +3,7 @@ import { AddressLink, FreshnessBadge, LiveBadge, Notice } from "../components/co
 import { useApp } from "../context";
 import { useProtocol } from "../hooks/useProtocol";
 import { apiGet, type IndexerStatus } from "../lib/api";
-import { formatAmount, formatBps, formatUsd } from "../lib/format";
+import { formatAmount, formatBps, formatCap, formatUsd } from "../lib/format";
 
 /** Read-only view of governance-controlled state. Changes go through the governor (AccessManager) and its
  *  per-role delays (ADR-0008); this UI never holds an admin role. */
@@ -94,9 +94,9 @@ export function AdminPage() {
                     <td>{formatBps(m.config.liqBonusBps)}</td>
                     <td>{formatBps(m.config.reserveFactorBps)}</td>
                     <td>{formatBps(m.config.liqProtocolFeeBps)}</td>
-                    <td>{formatAmount(m.config.supplyCap, m.decimals, 0)}</td>
-                    <td>{m.config.borrowable ? formatAmount(m.config.borrowCap, m.decimals, 0) : "not borrowable"}</td>
-                    <td>{m.config.collateralEnabled ? formatAmount(m.config.collateralCap, m.decimals, 0) : "disabled"}</td>
+                    <td>{formatCap(m.config.supplyCap, m.decimals)}</td>
+                    <td>{m.config.borrowable ? formatCap(m.config.borrowCap, m.decimals) : "not borrowable"}</td>
+                    <td>{m.config.collateralEnabled ? formatCap(m.config.collateralCap, m.decimals) : "disabled"}</td>
                     <td>{[m.supplyPaused && "supply", m.borrowPaused && "borrow"].filter(Boolean).join(", ") || "no"}</td>
                     <td>{formatAmount(m.reserves, m.decimals)}</td>
                   </tr>

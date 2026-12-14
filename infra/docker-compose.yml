@@ -45,9 +45,12 @@ services:
       VAULTX_RPC_URL: ${VAULTX_RPC_URL:-}  # required with this profile; the CLI refuses an empty one
       VAULTX_DEPLOYMENT_MANIFEST: /deployments/${VAULTX_CHAIN_ID:-11155111}.json
       VAULTX_CONFIRMATIONS: ${VAULTX_CONFIRMATIONS:-12}
+      # blocks per eth_getLogs call (Alchemy's free tier allows 10) and seconds between polls (Sepolia: ~12 s blocks)
+      VAULTX_BATCH_BLOCKS: ${VAULTX_BATCH_BLOCKS:-500}
+      VAULTX_POLL_INTERVAL_S: ${VAULTX_POLL_INTERVAL_S:-2}
       VAULTX_METRICS_ADDR: 0.0.0.0
     volumes: ["../contracts/deployments:/deployments:ro"]
-    ports: ["127.0.0.1:9101:9101"]
+    ports: ["127.0.0.1:${INDEXER_METRICS_PORT:-9101}:9101"]
     restart: unless-stopped
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -60,7 +63,7 @@ services:
       <<: *indexer-env
       VAULTX_RECONCILE_INTERVAL_S: ${VAULTX_RECONCILE_INTERVAL_S:-600}  # scheduled reconciliation; 0 = off
     volumes: ["../contracts/deployments:/deployments:ro"]
-    ports: ["127.0.0.1:9102:9102"]
+    ports: ["127.0.0.1:${WORKER_METRICS_PORT:-9102}:9102"]
     restart: unless-stopped
     depends_on:
       migrate: {condition: service_completed_successfully}

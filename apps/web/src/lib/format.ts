@@ -28,6 +28,13 @@ export function formatAmount(value: bigint, decimals: number, maxFraction = 4): 
   return s;
 }
 
+/** Caps are uint128; the maximum means "no cap" (Deploy.s.sol lists assets that way). */
+export const NO_CAP = (1n << 128n) - 1n;
+
+export function formatCap(cap: bigint, decimals: number): string {
+  return cap >= NO_CAP ? "no cap" : formatAmount(cap, decimals, 0);
+}
+
 /** WAD USD value -> "$1,234.56" (truncated to cents). */
 export function formatUsd(wad: bigint): string {
   return `$${formatUnits(wad, 18, 2)}`;
