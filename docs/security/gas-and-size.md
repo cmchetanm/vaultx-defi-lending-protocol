@@ -3,6 +3,11 @@
 Measured locally on 2026-12-11 with Foundry v1.10.1, solc 0.8.28, optimizer 200 runs, `via_ir = false`.
 Gas regressions are gated in CI by `forge snapshot --check` (`contracts/.gas-snapshot`, non-fuzz tests).
 
+**These are Anvil figures.** On Sepolia, contract creation currently costs about 6.6 to 7 times as much gas
+(LendingPool: 23.4M vs 3.27M), and LendingPool's creation exceeds the 2^24 per-transaction gas cap of
+EIP-7825, which Sepolia does not enforce today (F-031). Call costs below are not affected the same way;
+`make deploy-sepolia-dry` shows the current deployment estimate.
+
 ## Contract size (`forge build --sizes`)
 
 | Contract | Runtime size (B) | Margin to 24,576 B (EIP-170) |

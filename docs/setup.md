@@ -90,9 +90,10 @@ make demo-sepolia STEP=open     # supplier supplies 20,000 USDC; borrower: 5 WET
 make demo-sepolia STEP=crash    # WETH to $1,700: the borrower's health factor drops below 1
 make demo-sepolia STEP=liquidate  # liquidator repays half the debt and seizes WETH with the bonus
 make demo-sepolia STEP=restore  # WETH back to $2,000
+make demo-sepolia STEP=unwind   # borrower repays and withdraws everything: the next run starts clean
 ```
 
-On a real network time cannot be fast-forwarded, so interest between steps is real-time (small).
+Presenting it: [demo-script.md](demo-script.md). On a real network time cannot be fast-forwarded, so interest between steps is real-time (small).
 
 Governance on Sepolia: ADMIN and RISK_MANAGER calls are scheduled and execute 24 hours later
 (`GOVERNANCE_DELAY_SECONDS`); GUARDIAN pauses immediately; unpausing is an ADMIN call, so it waits too.

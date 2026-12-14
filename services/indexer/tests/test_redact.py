@@ -1,7 +1,7 @@
 import requests
 from vaultx_indexer.redact import describe, redact_urls
 
-KEY = "AbCdEf0123456789ghIJklMNopQRstuv"
+KEY = "fake-test-key-fake-test-key-0000"  # not a secret: the value the redaction must remove
 
 
 def test_http_error_from_a_keyed_rpc_url_keeps_only_the_host():

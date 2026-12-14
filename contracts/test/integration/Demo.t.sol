@@ -85,6 +85,31 @@ contract DemoTest is Test {
         assertEq(weth, 2000e8);
     }
 
+    function test_UnwindMakesTheDemoRepeatable() public {
+        address borrower = vm.addr(k.borrower);
+        demo.runPhase("open", d, k);
+        demo.runPhase("crash", d, k);
+        demo.runPhase("liquidate", d, k);
+        demo.runPhase("restore", d, k);
+
+        vm.warp(vm.getBlockTimestamp() + 2 hours); // stale feeds: unwinding needs no price
+        demo.runPhase("unwind", d, k);
+        assertEq(d.pool.debtBalanceOf(borrower, d.usdc), 0);
+        assertEq(d.pool.getPosition(borrower, d.weth).collateral, 0);
+        assertEq(d.pool.healthFactor(borrower), type(uint256).max);
+        demo.runPhase("unwind", d, k); // nothing left: no transaction, no revert
+
+        // the second run behaves like the first
+        demo.runPhase("refresh", d, k);
+        demo.runPhase("open", d, k);
+        // the borrow index is above 1 now: debt converts back rounded up (protocol-favouring), at most 1 unit
+        assertApproxEqAbs(d.pool.debtBalanceOf(borrower, d.usdc), 7000e6, 1);
+        demo.runPhase("crash", d, k);
+        assertLt(d.pool.healthFactor(borrower), 1e18);
+        demo.runPhase("liquidate", d, k);
+        assertGt(d.pool.healthFactor(borrower), 1e18);
+    }
+
     function test_RefreshKeepsPricesAndResetsStaleness() public {
         uint256 later = vm.getBlockTimestamp() + 2 hours;
         vm.warp(later); // WETH and WBTC feeds (1h heartbeat) are now stale

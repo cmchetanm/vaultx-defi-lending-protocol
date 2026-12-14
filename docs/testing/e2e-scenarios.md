@@ -51,11 +51,12 @@ and mined by Anvil. The run also fails if any scheduled reconciliation found dri
 
 ## Demo script
 
-`contracts/script/Demo.s.sol` runs the recorded demo in phases (`PHASE=open|crash|liquidate|restore`) against
+`contracts/script/Demo.s.sol` runs the recorded demo in phases (`PHASE=open|crash|liquidate|restore|unwind`, plus `refresh` and `fund`
+for testnets) against
 any deployment manifest. `make demo-local` runs open, a 30-day warp, crash, liquidate on the local Anvil
 (`make anvil`, `make deploy-local`). Locally the actors are Anvil's development accounts, derived at run time
 from Anvil's public test mnemonic; on any other chain the script requires `*_KEY` variables and refuses to
-run without them. Tested by `contracts/test/integration/Demo.t.sol`.
+run without them. Tested by `contracts/test/integration/Demo.t.sol`. Presenting it on Sepolia: [../demo-script.md](../demo-script.md).
 
 ## Findings from this milestone
 

@@ -7,7 +7,7 @@ mitigations; it does not claim the protocol is safe.
 ## Trust assumptions
 
 1. Price feeds report honest prices that are no older than their configured heartbeat. On Sepolia the feeds are **mocks under ORACLE_ADMIN control**.
-2. The ADMIN and RISK_MANAGER keys are held by a multisig (Safe on Sepolia if available; otherwise a deployer EOA, documented in the deployment manifest).
+2. The ADMIN and RISK_MANAGER keys are held by a multisig on any deployment that matters. **On Sepolia all four roles are held by one deployer EOA** (`admin` in the manifest), with the 24-hour delay on ADMIN and RISK_MANAGER; see `known-limitations.md`.
 3. Listed tokens follow the supported-token profile in `requirements.md`.
 4. The EVM and the chain behave as specified. Reorgs deeper than the indexer's confirmation depth are out of scope.
 

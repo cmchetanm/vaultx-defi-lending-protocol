@@ -19,6 +19,8 @@ interface IMintable {
 ///                            the borrower's health factor falls below 1
 ///           PHASE=liquidate  the liquidator repays the largest amount the close factor allows and seizes WETH
 ///           PHASE=restore    fresh prices with WETH back at 2,000
+///           PHASE=unwind     the borrower repays all its USDC debt and withdraws all its WETH collateral, so the
+///                            next open-crash-liquidate run starts from an empty position (needs no fresh price)
 ///           PHASE=refresh    re-push every current price (no change): resets feed staleness before a session
 ///           PHASE=fund       top up the four demo accounts with gas money from the default sender
 ///         Time between phases (interest accrual) is the caller's business: `make demo-local` warps Anvil.
@@ -68,6 +70,7 @@ contract Demo is Script {
         else if (p == keccak256("crash")) setPrices(d, k, vm.envOr("CRASH_PRICE_USD", uint256(1700)));
         else if (p == keccak256("liquidate")) liquidate(d, k);
         else if (p == keccak256("restore")) setPrices(d, k, 2000);
+        else if (p == keccak256("unwind")) unwind(d, k);
         else if (p == keccak256("refresh")) refreshPrices(d, k);
         else if (p == keccak256("fund")) fund(k);
         else revert UnknownPhase(phase);
@@ -149,6 +152,25 @@ contract Demo is Script {
         vm.startBroadcast(k.liquidator);
         IERC20(d.usdc).approve(address(d.pool), repay);
         d.pool.liquidate(borrower, d.usdc, d.weth, repay);
+        vm.stopBroadcast();
+    }
+
+    /// Closes the borrower's position so the demo can run again. Without it a second `open` adds to the old
+    /// position, and the crash no longer takes the health factor below 1. Mints the USDC shortfall (mock token).
+    function unwind(Deployment memory d, Keys memory k) public {
+        address borrower = vm.addr(k.borrower);
+        uint256 debt = d.pool.debtBalanceOf(borrower, d.usdc);
+        uint256 collateral = d.pool.getPosition(borrower, d.weth).collateral;
+        vm.startBroadcast(k.borrower);
+        if (debt > 0) {
+            // interest accrues until the transaction executes; repay(max) charges exactly the debt at that time
+            uint256 allowance = debt + debt / 1000 + 1;
+            uint256 balance = IERC20(d.usdc).balanceOf(borrower);
+            if (balance < allowance) IMintable(d.usdc).mint(borrower, allowance - balance);
+            IERC20(d.usdc).approve(address(d.pool), allowance);
+            d.pool.repay(d.usdc, type(uint256).max, borrower);
+        }
+        if (collateral > 0) d.pool.withdrawCollateral(d.weth, type(uint256).max);
         vm.stopBroadcast();
     }
 

@@ -162,8 +162,8 @@ fund-demo-sepolia: sepolia-check ## top up the 4 demo accounts with gas money fr
 refresh-prices-sepolia: sepolia-check ## re-push current prices (no change) so feeds are fresh: run before a demo session
 	@cd contracts && PHASE=refresh forge script script/Demo.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" $(SEPOLIA_SEND) --slow
 
-demo-sepolia: sepolia-check ## one demo step on Sepolia: make demo-sepolia STEP=open|crash|liquidate|restore
-	@case "$(STEP)" in open|crash|liquidate|restore) ;; *) echo "usage: make demo-sepolia STEP=open|crash|liquidate|restore"; exit 1;; esac
+demo-sepolia: sepolia-check ## one demo step on Sepolia: make demo-sepolia STEP=open|crash|liquidate|restore|unwind
+	@case "$(STEP)" in open|crash|liquidate|restore|unwind) ;; *) echo "usage: make demo-sepolia STEP=open|crash|liquidate|restore|unwind"; exit 1;; esac
 	@cd contracts && PHASE=$(STEP) forge script script/Demo.s.sol --rpc-url "$(SEPOLIA_RPC_URL)" $(SEPOLIA_SEND) --slow
 
 # Sepolia stack: a separate Compose project with its own database volume and ports, so it never mixes with the

@@ -116,6 +116,40 @@ sequenceDiagram
   P-->>L: event Liquidation (+ UnbackedDebt if collateral is exhausted)
 ```
 
+## Position states
+
+```mermaid
+stateDiagram-v2
+  [*] --> NoDebt: depositCollateral / supply
+  NoDebt --> Healthy: borrow (debt ≤ collateral × LTV)
+  Healthy --> NoDebt: repay all
+  Healthy --> Liquidatable: price falls or interest accrues (HF < 1)
+  Liquidatable --> Healthy: repay, add collateral, price recovers, or partial liquidation
+  Liquidatable --> Liquidatable: partial liquidation (still HF < 1)
+  Liquidatable --> BadDebt: collateral exhausted, debt remains (UnbackedDebt)
+  BadDebt --> NoDebt: TREASURER coverBadDebt from reserves
+  NoDebt --> [*]: withdraw everything
+```
+HF is the health factor: collateral value × liquidation threshold / debt value. Borrowing and collateral
+withdrawal must keep debt within the LTV limit, which is stricter than the liquidation threshold, so a fresh
+position always starts with a margin above HF = 1.
+
+## Transaction states (web app)
+
+```mermaid
+stateDiagram-v2
+  [*] --> simulating: user submits
+  simulating --> failed: simulation reverts (nothing sent)
+  simulating --> signing
+  signing --> rejected: user rejects in wallet
+  signing --> pending: hash known
+  pending --> confirmed: mined, success
+  pending --> failed: mined, reverted
+  pending --> replaced: wallet sped up or cancelled
+  pending --> failed: receipt unavailable (check explorer)
+```
+Every state after `signing` shows the transaction hash and an explorer link (ADR-0012).
+
 ## Oracle failure
 
 ```mermaid
