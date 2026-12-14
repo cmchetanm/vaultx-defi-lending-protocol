@@ -6,7 +6,7 @@ VaultX is a testnet portfolio lending protocol. It is **not approved for real fu
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-1 | Supply an allowlisted ERC-20 and receive interest-bearing supply shares | Scenario 1/2, roadmap §1 |
+| FR-1 | Supply an allowlisted ERC-20 and receive interest-bearing supply shares. Only assets listed as borrowable can be supplied; an asset listed as collateral-only is refused with `NotBorrowable`. All three Sepolia assets are borrowable. | Scenario 1/2, roadmap §1 |
 | FR-2 | Withdraw supplied assets up to available liquidity; no health check is needed because supply is not collateral | Scenario 1 |
 | FR-3 | Deposit collateral (for self or on behalf of another account) | Scenario 3 |
 | FR-4 | Withdraw collateral only if the account stays within its borrow limit afterwards | roadmap §5 |

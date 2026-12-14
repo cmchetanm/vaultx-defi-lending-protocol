@@ -59,6 +59,45 @@ reconciles its data with the contracts. Balances in the app come from the chain,
 ([known-limitations.md](known-limitations.md)): no audit, mock prices, one key holds all roles on Sepolia. Then
 `make demo-sepolia STEP=restore` to put WETH back at $2,000, and `STEP=unwind` to leave a clean state.
 
+## Rehearsal: one real-wallet run through the app
+
+The browser test suites use a mock wallet, and the recorded Sepolia run was signed by scripts. This
+checklist covers the remaining path: a real browser wallet signing through the app on Sepolia. Do it once
+on the presenting machine before the session, so that if a client asks you to click it live, it has been
+done before.
+
+**Setup**
+
+- Use a **fresh wallet account**, not one of the four demo keys. A borrow from the demo borrower would leave
+  a position that breaks `STEP=liquidate`.
+- Give it a little Sepolia ETH, about 0.005 ETH, from a Sepolia faucet or from your own wallet.
+- Prices must be fresh: run `make refresh-prices-sepolia` within the hour before you start. A stale feed makes
+  Borrow and the health preview show "unavailable".
+- Have the app open at http://localhost:4174 (`make preview-web-sepolia`). Run `make up-sepolia` for the
+  Activity page.
+
+**Steps**
+
+Tick each step, and note the transaction hash of each one that is signed.
+
+| # | Action in the app | Expected |
+|---|---|---|
+| 1 | Header: **Connect wallet**, approve in the wallet | Address and `chain 11155111` badge shown |
+| 2 | In the wallet, switch to another network | Warning "Your wallet is on chain …"; action buttons disabled. **Switch to Sepolia** restores them |
+| 3 | Markets → USDC → **Get test USDC**; WETH → **Get test WETH** | 10,000 USDC and 10 WETH minted; the transaction shows pending → confirmed with an Etherscan link |
+| 4 | USDC → Supply 1,000: **Approve 1,000 USDC**, then **Supply** | Approval for exactly 1,000 (not unlimited); supply confirms; supplied balance shows 1,000 |
+| 5 | WETH → Deposit collateral 2: approve, then **Deposit collateral** | Collateral shows 2 WETH; health factor ∞ (no debt) |
+| 6 | USDC → Borrow 1,000; read the health preview first | Preview is about 3.2 (2 × 2,000 × 80% / 1,000) and labelled an estimate; after confirming, the account page shows the same value from the chain |
+| 7 | Start a Repay and **reject** it in the wallet | The app shows the rejection; nothing is sent; the form is usable again |
+| 8 | USDC → Repay → **Max**: approve, then **Repay** | Debt goes to 0, with no dust left |
+| 9 | WETH → Withdraw collateral → **Max** | Collateral 0; WETH back in the wallet |
+| 10 | USDC → Withdraw → **Max** | Supplied balance 0, plus any interest earned |
+| 11 | Activity page (needs `make up-sepolia`) | The steps above appear in order once the indexer catches up (about a minute at 12 s polling) |
+| 12 | Open two of the transaction links | Etherscan shows the same transactions, all successful |
+
+If every step passes, record it in [testing/test-report.md](testing/test-report.md) under "Not covered": give the
+date, the wallet used and the hashes. Until then, that gap stays as written there.
+
 ## If something goes wrong
 
 | Symptom | Cause | Fix |
