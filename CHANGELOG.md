@@ -5,6 +5,9 @@ audited.
 
 ## Unreleased: M10, Sepolia (2026-12-14)
 
+- `make presenter-check`: read-only readiness check for presenting from another machine (tools, `.env`,
+  network, ports, demo accounts' gas money, price freshness and feed ownership, leftover demo position), and
+  the presenter checklist in `docs/setup.md`.
 - Final documentation: known limitations, demo script, test report, monitoring and incident-response
   runbooks, changelog, contribution guide.
 - Demo `unwind` phase: closes the borrower's position so the scripted demo can be repeated.

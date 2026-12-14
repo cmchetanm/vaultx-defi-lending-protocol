@@ -122,6 +122,31 @@ make down-sepolia               # stop the Sepolia stack (its database is kept)
 - Hosting the static build elsewhere: serve `dist-sepolia` and point `/api` at the API, or set `VITE_API_URL` at
   build time and allow that origin in the API with `VAULTX_API_CORS_ORIGINS`.
 
+## Presenting from another machine
+
+The checklist for running the Sepolia demo live from a machine other than the one that deployed it.
+
+1. **Tools.** Foundry 1.10.1, uv with Python 3.12, Node 24, Docker with Compose v2 (see Prerequisites). On
+   Windows, work inside WSL2 (Ubuntu): the Makefile needs bash.
+2. **Code.** `git clone <repository>`, then `make bootstrap` (submodules, Python and web dependencies).
+3. **Secrets, never through git, email or chat.** Copy them privately (a password manager or a USB stick) into
+   a new `.env` (start from `cp .env.example .env`):
+   - `SEPOLIA_RPC_URL`: your Sepolia RPC endpoint (it contains your provider key);
+   - `DEPLOYER_ADDRESS`: the deployer's public address (not a secret; the demo commands check the network with it);
+   - `ORACLE_KEY`, `SUPPLIER_KEY`, `BORROWER_KEY`, `LIQUIDATOR_KEY`: the four throwaway demo keys.
+   The deployer keystore stays on the deploying machine; it is only needed to top up the demo accounts
+   (`make fund-demo-sepolia`).
+4. **Check.** `make presenter-check`: read-only; it checks the tools, that the `.env` values are set (it never
+   prints them), that the RPC is Sepolia, free ports, each demo account's Sepolia ETH, the price feeds'
+   freshness and ownership, and whether the borrower still has a position from an earlier run. It ends with
+   READY or lists what to fix, with the command for it.
+5. **Rehearse once**, a day ahead: the whole [demo script](demo-script.md) on that machine.
+6. **On the day:** `make demo-sepolia STEP=unwind` if the check notes a leftover position, then
+   `make refresh-prices-sepolia`, `make presenter-check` until it says READY, `make up-sepolia`,
+   `make web-sepolia`. A browser wallet (e.g. MetaMask) on Sepolia is only needed to show wallet actions.
+
+Afterwards, remove `.env` from that machine if it is not yours.
+
 ## Reset
 
 ```bash

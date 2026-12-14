@@ -4,6 +4,7 @@ pragma solidity 0.8.28;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {Script, console2} from "forge-std/Script.sol";
 import {LendingPool} from "src/LendingPool.sol";
+import {OracleAdapter} from "src/OracleAdapter.sol";
 import {RiskManager} from "src/RiskManager.sol";
 import {MockAggregatorV3} from "src/mocks/MockAggregatorV3.sol";
 
@@ -23,6 +24,8 @@ interface IMintable {
 ///                            next open-crash-liquidate run starts from an empty position (needs no fresh price)
 ///           PHASE=refresh    re-push every current price (no change): resets feed staleness before a session
 ///           PHASE=fund       top up the four demo accounts with gas money from the default sender
+///           PHASE=status     read-only readiness check (make presenter-check): gas money, fresh prices, feed
+///                            ownership and the borrower's position; reverts with NotReady if a demo would fail
 ///         Time between phases (interest accrual) is the caller's business: `make demo-local` warps Anvil.
 /// @dev Keys: on a real network, SUPPLIER_KEY, BORROWER_KEY, LIQUIDATOR_KEY, ORACLE_KEY from the environment
 ///      (required). On the local chain (31337) they are always derived from Anvil's published development mnemonic
@@ -36,6 +39,7 @@ contract Demo is Script {
     struct Deployment {
         LendingPool pool;
         RiskManager risk;
+        OracleAdapter oracle;
         address usdc;
         address weth;
         address wbtc;
@@ -59,6 +63,7 @@ contract Demo is Script {
     error UnknownPhase(string phase);
     error NotLiquidatable(uint256 healthFactor);
     error MissingKey(string name);
+    error NotReady(uint256 problems);
 
     function run() external {
         runPhase(vm.envString("PHASE"), loadDeployment(), loadKeys());
@@ -73,6 +78,7 @@ contract Demo is Script {
         else if (p == keccak256("unwind")) unwind(d, k);
         else if (p == keccak256("refresh")) refreshPrices(d, k);
         else if (p == keccak256("fund")) fund(k);
+        else if (p == keccak256("status")) status(d, k);
         else revert UnknownPhase(phase);
         report(d, vm.addr(k.borrower));
     }
@@ -174,6 +180,69 @@ contract Demo is Script {
         vm.stopBroadcast();
     }
 
+    /// Read-only. One line per item; a PROBLEM is something that would make a demo step fail, a NOTE is not.
+    function status(Deployment memory d, Keys memory k) public view {
+        uint256 problems;
+        uint256 minWei = vm.envOr("DEMO_MIN_WEI", uint256(0.001 ether));
+        address[4] memory accounts =
+            [vm.addr(k.oracle), vm.addr(k.supplier), vm.addr(k.borrower), vm.addr(k.liquidator)];
+        string[4] memory names = ["oracle    ", "supplier  ", "borrower  ", "liquidator"];
+        for (uint256 i; i < 4; ++i) {
+            bool low = accounts[i].balance < minWei;
+            if (low) ++problems;
+            console2.log(
+                string.concat(low ? "PROBLEM " : "ok      ", names[i], " ", vm.toString(accounts[i])),
+                "balance (wei)",
+                accounts[i].balance
+            );
+        }
+        if (problems > 0) console2.log("        top up with: make fund-demo-sepolia (deployer keystore)");
+
+        if (d.wethFeed.owner() != vm.addr(k.oracle)) {
+            ++problems;
+            console2.log(
+                "PROBLEM ORACLE_KEY does not own the price feeds: crash, restore and refresh would fail"
+            );
+        } else {
+            console2.log("ok      ORACLE_KEY owns the price feeds");
+        }
+
+        address[3] memory tokens = [d.usdc, d.weth, d.wbtc];
+        string[3] memory symbols = ["USDC", "WETH", "WBTC"];
+        for (uint256 i; i < 3; ++i) {
+            OracleAdapter.FeedConfig memory cfg = d.oracle.feedConfig(tokens[i]);
+            (,,, uint256 updatedAt,) = cfg.feed.latestRoundData();
+            uint256 age = block.timestamp - updatedAt;
+            try d.oracle.getPrice(tokens[i]) returns (uint256) {
+                uint256 left = cfg.heartbeat - age;
+                console2.log(
+                    string.concat(
+                        left < 15 minutes ? "NOTE    " : "ok      ", symbols[i], " price fresh; minutes left"
+                    ),
+                    left / 60
+                );
+            } catch {
+                ++problems;
+                console2.log(
+                    string.concat("PROBLEM ", symbols[i], " price refused (stale); minutes old"), age / 60
+                );
+            }
+        }
+        if (problems > 0) console2.log("        stale prices: make refresh-prices-sepolia");
+
+        address borrower = accounts[2];
+        if (d.pool.debtBalanceOf(borrower, d.usdc) > 0 || d.pool.getPosition(borrower, d.weth).collateral > 0)
+        {
+            console2.log(
+                "NOTE    the borrower has a position from an earlier run: make demo-sepolia STEP=unwind"
+            );
+        } else {
+            console2.log("ok      the borrower starts with an empty position");
+        }
+        if (problems > 0) revert NotReady(problems);
+        console2.log("READY");
+    }
+
     function report(Deployment memory d, address borrower) public view {
         uint256 hf = d.pool.healthFactor(borrower);
         console2.log("borrower", borrower);
@@ -187,6 +256,7 @@ contract Demo is Script {
         string memory json = vm.readFile(string.concat(vm.projectRoot(), "/deployments/", file));
         d.pool = LendingPool(vm.parseJsonAddress(json, ".lendingPool"));
         d.risk = RiskManager(vm.parseJsonAddress(json, ".riskManager"));
+        d.oracle = OracleAdapter(vm.parseJsonAddress(json, ".oracleAdapter"));
         d.usdc = vm.parseJsonAddress(json, ".assets.USDC.token");
         d.weth = vm.parseJsonAddress(json, ".assets.WETH.token");
         d.wbtc = vm.parseJsonAddress(json, ".assets.WBTC.token");

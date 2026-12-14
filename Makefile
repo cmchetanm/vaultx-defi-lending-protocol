@@ -23,7 +23,7 @@ VAULTX_REQUIRE_DB ?= 1
 
 .PHONY: help bootstrap build test test-contracts test-model test-api test-indexer indexer worker test-e2e test-e2e-full web test-web lint fmt slither gas gas-update \
         vectors abi diff-fuzz anvil deploy-local demo-local sepolia-check deploy-sepolia-dry deploy-sepolia sepolia-manifest fund-demo-sepolia refresh-prices-sepolia demo-sepolia \
-        up-sepolia down-sepolia logs-sepolia web-sepolia build-web-sepolia preview-web-sepolia up down reset ci
+        presenter-check up-sepolia down-sepolia logs-sepolia web-sepolia build-web-sepolia preview-web-sepolia up down reset ci
 
 help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -183,6 +183,9 @@ SEPOLIA_POLL_INTERVAL_S ?= 12
 WEB_SEPOLIA_RPC_URL ?= https://ethereum-sepolia-rpc.publicnode.com
 WEB_SEPOLIA_ENV = VITE_DEPLOYMENT_MANIFEST=../../contracts/deployments/11155111.json VITE_RPC_URL="$(WEB_SEPOLIA_RPC_URL)" \
 	VITE_API_PROXY_TARGET=http://127.0.0.1:$(SEPOLIA_API_PORT)
+
+presenter-check: ## before presenting from this machine: tools, .env, network, ports, demo accounts, prices (read-only)
+	@bash scripts/presenter-check.sh
 
 up-sepolia: ## start Postgres, API, indexer and worker for the Sepolia deployment (API on :8001)
 	@test -n "$(SEPOLIA_RPC_URL)" || { echo "SEPOLIA_RPC_URL is not set (.env)"; exit 1; }

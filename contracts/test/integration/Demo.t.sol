@@ -24,6 +24,7 @@ contract DemoTest is Test {
         d = Demo.Deployment({
             pool: c.pool,
             risk: c.risk,
+            oracle: c.oracle,
             usdc: address(m.usdc),
             weth: address(m.weth),
             wbtc: address(m.wbtc),
@@ -110,6 +111,44 @@ contract DemoTest is Test {
         assertGt(d.pool.healthFactor(borrower), 1e18);
     }
 
+    function test_StatusPassesWhenADemoWouldWork() public {
+        _fundDemoAccounts();
+        demo.runPhase("status", d, k);
+        demo.runPhase("open", d, k); // an open position is only a note
+        demo.runPhase("status", d, k);
+    }
+
+    function test_StatusFailsOnStalePrices() public {
+        _fundDemoAccounts();
+        vm.warp(vm.getBlockTimestamp() + 2 hours); // WETH and WBTC (1-hour heartbeat) stale, USDC (1 day) fresh
+        vm.expectRevert(abi.encodeWithSelector(Demo.NotReady.selector, 2));
+        demo.runPhase("status", d, k);
+        demo.runPhase("refresh", d, k);
+        demo.runPhase("status", d, k);
+    }
+
+    function test_StatusFailsWithoutGasMoney() public {
+        _fundDemoAccounts();
+        vm.deal(vm.addr(k.liquidator), 0.0009 ether);
+        vm.expectRevert(abi.encodeWithSelector(Demo.NotReady.selector, 1));
+        demo.runPhase("status", d, k);
+    }
+
+    function test_StatusFailsWhenTheOracleKeyDoesNotOwnTheFeeds() public {
+        _fundDemoAccounts();
+        Demo.Keys memory wrong = k;
+        wrong.oracle = k.supplier;
+        vm.expectRevert(abi.encodeWithSelector(Demo.NotReady.selector, 1));
+        demo.runPhase("status", d, wrong);
+    }
+
+    function _fundDemoAccounts() internal {
+        vm.deal(vm.addr(k.oracle), 0.005 ether);
+        vm.deal(vm.addr(k.supplier), 0.005 ether);
+        vm.deal(vm.addr(k.borrower), 0.005 ether);
+        vm.deal(vm.addr(k.liquidator), 0.005 ether);
+    }
+
     function test_RefreshKeepsPricesAndResetsStaleness() public {
         uint256 later = vm.getBlockTimestamp() + 2 hours;
         vm.warp(later); // WETH and WBTC feeds (1h heartbeat) are now stale
@@ -150,6 +189,7 @@ contract DemoTest is Test {
         string memory assets = vm.serializeString(a, "WBTC", _asset("b", d.wbtc, address(d.wbtcFeed)));
         vm.serializeAddress("m", "lendingPool", address(d.pool));
         vm.serializeAddress("m", "riskManager", address(d.risk));
+        vm.serializeAddress("m", "oracleAdapter", address(d.oracle));
         string memory json = vm.serializeString("m", "assets", assets);
         string memory path = string.concat(vm.projectRoot(), "/deployments/", file);
         vm.writeJson(json, path);
@@ -159,6 +199,7 @@ contract DemoTest is Test {
         vm.removeFile(path);
         assertEq(address(got.pool), address(d.pool));
         assertEq(address(got.risk), address(d.risk));
+        assertEq(address(got.oracle), address(d.oracle));
         assertEq(got.weth, d.weth);
         assertEq(address(got.wbtcFeed), address(d.wbtcFeed));
     }

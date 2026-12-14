@@ -47,6 +47,11 @@ listening a moment later. The remaining steps (`test-e2e-full`, `diff-fuzz`, `sl
 the same tree and passed. The earlier full run on `6e06d90` passed every step but the gas check, which was
 missing the then-new demo test; its snapshot entry is part of this commit.
 
+**Since that run** (presenter check, M10): the demo script gained a read-only `status` phase with 4 tests.
+`make test-contracts` now runs 152 tests (110 unit, 14 integration, 2 invariant, 26 adversarial), all passing;
+`make lint` and `make gas` pass; `scripts/presenter-check.sh` passes shellcheck. The other suites are
+unchanged by it and were not rerun.
+
 Earlier deeper campaign (2026-12-11, recorded in [invariants.md](invariants.md)): intense profile with a random
 seed, 1,024 × 256 = 262,144 invariant calls, passed.
 

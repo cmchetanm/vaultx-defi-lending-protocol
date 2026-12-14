@@ -5,10 +5,13 @@ number shown comes from the chain at the time of the demo. Testnet only, not aud
 
 ## Before the session (15 minutes ahead)
 
+On a machine other than the deploying one, follow "Presenting from another machine" in [setup.md](setup.md) first.
+
 ```bash
-make sepolia-check                    # RPC is Sepolia; deployer balance
+make presenter-check                  # tools, .env, network, demo accounts, prices: READY or what to fix
 make demo-sepolia STEP=unwind         # only if a previous run left the borrower with a position
 make refresh-prices-sepolia           # feeds go stale 1 hour after the last push (USDC: a day)
+make presenter-check                  # again: should now say READY
 make up-sepolia                       # indexer, worker, API for history (:8001)
 make build-web-sepolia && make preview-web-sepolia    # the app on http://localhost:4174
 ```
