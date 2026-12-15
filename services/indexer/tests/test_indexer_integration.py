@@ -376,6 +376,36 @@ def test_reconcile_job(indexer, protocol):
     assert job is not None and job.status == "done" and job.result["mismatches"] == 0
 
 
+def test_reconcile_reads_one_snapshot_while_the_indexer_commits(
+    indexer, protocol, settings, engine, deployment, monkeypatch
+):
+    """F-040: a batch committed by the running indexer in the middle of a reconciliation must not be
+    compared with the chain at the older checkpoint block (found by the first GitHub CI run)."""
+    protocol.supply(protocol.bob, "USDC", 1_000 * USDC)
+    indexer.run_until_caught_up()
+    protocol.supply(protocol.bob, "USDC", 2_000 * USDC)  # not indexed yet
+
+    # the indexer process, running concurrently with the reconciliation
+    other = Indexer(settings, engine, deployment=deployment)
+    other.bootstrap()
+    read_position = indexer.chain.position
+    calls = 0
+
+    def position_while_indexer_commits(*args: Any) -> Any:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            other.run_until_caught_up()  # commits the second supply mid-reconciliation
+        return read_position(*args)
+
+    monkeypatch.setattr(indexer.chain, "position", position_while_indexer_commits)
+    run = reconcile(indexer)
+    assert calls >= 1
+    assert run.ok, run.details  # under READ COMMITTED the USDC totals were reported as drift
+    monkeypatch.undo()
+    assert reconcile(indexer).ok  # and the next run checks the newer block
+
+
 def test_reconcile_during_an_unrepaired_reorg_records_nothing(indexer, protocol):
     protocol.supply(protocol.bob, "USDC", 1_000 * USDC)
     indexer.run_until_caught_up()

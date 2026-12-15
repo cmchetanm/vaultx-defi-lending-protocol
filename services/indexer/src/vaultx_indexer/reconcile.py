@@ -8,6 +8,11 @@ exported as a metric, and can be repaired with a backfill job.
 The block is checked to still be canonical after the reads: a reconciliation that overlaps a reorg
 the indexer has not yet repaired would otherwise report the orphaned fork as drift (F-028). It
 raises ChainMovedError instead and records nothing; the worker retries it.
+
+All database reads run in one REPEATABLE READ snapshot. Under Postgres' default READ COMMITTED each
+statement sees the latest commit, so an indexer batch committed between reading the checkpoint
+and reading the positions (or their sums) made rows from block N+k be compared with the chain at
+block N, and reported as drift (F-040).
 """
 
 from typing import Any
@@ -26,6 +31,8 @@ MAX_DETAILS = 100
 
 def reconcile(ix: Indexer) -> ReconciliationRun:
     with ix.sessions.begin() as s:
+        # must be the first use of the connection: it fixes the snapshot for every read below
+        s.connection(execution_options={"isolation_level": "REPEATABLE READ"})
         block, block_hash = s.execute(
             select(IndexerCheckpoint.last_block, IndexerCheckpoint.last_block_hash).where(
                 IndexerCheckpoint.chain_id == ix.cid, IndexerCheckpoint.name == CHECKPOINT
@@ -75,7 +82,10 @@ def reconcile(ix: Indexer) -> ReconciliationRun:
         s.add(run)
         s.flush()
     DRIFT.labels(ix.cid).set(mismatches)
-    (log.info if run.ok else log.error)("reconciled", block=block, mismatches=mismatches)
+    if run.ok:
+        log.info("reconciled", block=block, mismatches=0)
+    else:
+        log.error("reconciled", block=block, mismatches=mismatches, details=details[:5])
     return run
 
 
